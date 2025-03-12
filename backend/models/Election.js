@@ -34,8 +34,8 @@ const electionSchema = new mongoose.Schema({
     default: false, // Default to false, will be true when election is active
   },
   winner: {
-    type: String,
-    default: null, // Winner will be set later
+    type: [String], // Store multiple winners in case of a tie
+    default: [], // Default to an empty array instead of null
   },
   contract_address: {
     type: String,

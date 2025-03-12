@@ -158,30 +158,6 @@ exports.getAllElections = async (req, res) => {
   }
 };
 
-
-//start election
-// exports.startElection = async (req, res) => {
-//   try {
-//       // Find the election first to check if it already started
-//       const election = await Election.findById(req.params.id);
-//       if (!election) {
-//           return res.status(404).json({ message: "Election not found" });
-//       }
-
-//       if (election.start) {
-//           return res.status(400).json({ message: "Election has already started." });
-//       }
-
-//       // Update the election's start field
-//       election.start = true;
-//       await election.save();
-
-//       res.status(200).json({ message: "Election started successfully", election });
-//   } catch (error) {
-//       res.status(500).json({ message: "Error starting election", error: error.message });
-//   }
-// };
-
 exports.startElection = async (req, res) => {
   try {
     const { id } = req.params;
@@ -245,17 +221,6 @@ exports.startElection = async (req, res) => {
 
 //end election
 exports.endElection=async(req,res)=>{
-//   try {
-//     const election = await Election.findByIdAndUpdate(
-//         req.params.id,
-//         { end: true },
-//         { new: true }
-//     );
-//     if (!election) return res.status(404).json({ message: "Election not found" });
-//     res.status(200).json(election);
-// } catch (error) {
-//     res.status(500).json({ message: "Error ending election", error });
-// }
 try {
   // Find the election first to check if it already started
   const election = await Election.findById(req.params.id);
@@ -312,14 +277,17 @@ exports.getOngoingElection = async (req, res) => {
     const { id } = req.params;
     const { winner, ongoing } = req.body;
 
-    if (!winner) {
+    if (!winner || (Array.isArray(winner) && winner.length === 0)) {
         return res.status(400).json({ message: "Winner is required." });
     }
 
     try {
         const updatedElection = await Election.findByIdAndUpdate(
             id,
-            { winner, ongoing },
+            { 
+              winner:Array.isArray(winner) ? winner : [winner],
+              ongoing 
+            },
             { new: true, runValidators: true }  // Ensures data integrity
         );
 
