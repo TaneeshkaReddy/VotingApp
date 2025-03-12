@@ -1,0 +1,59 @@
+const express = require("express");
+const { userRegister, userLogin,adminRegister,adminLogin,candidateLogin,candidateRegister,verifyOtp,generateOtp,checkCandidate,checkUser,userStatus,candidateStatus,getWalletAddress,getWalletAddressByEmail} = require("../controllers/authController");
+
+
+
+const router = express.Router();
+const jwt = require("jsonwebtoken");
+
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Authentication token missing or invalid." });
+  }
+
+  const token = authHeader.split(" ")[1]; // Extract token after "Bearer "
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET); // Verify token
+    req.user = decoded; // Attach decoded token payload to `req.user`
+    next(); // Proceed to the next middleware or route handler
+  } catch (error) {
+    console.error("Error verifying token:", error);
+    return res.status(403).json({ message: "Invalid or expired token." });
+  }
+};
+
+module.exports = authenticate;
+
+
+
+//user
+router.post("/user-login", userLogin);
+router.post("/user-register", userRegister);
+router.post("/check-user", checkUser);
+router.get("/user-status",authenticate,userStatus);
+router.get("/get-wallet-address",getWalletAddress);
+router.get("/get-wallet-address-by-email/:email",getWalletAddressByEmail);
+
+
+//admin
+router.post("/admin-register", adminRegister);
+router.post("/admin-login", adminLogin);
+
+//candidate
+router.post("/candidate-login", candidateLogin);
+router.post("/candidate-register", candidateRegister);
+router.post("/check-candidate", checkCandidate);
+router.get("/candidate-status",authenticate,candidateStatus);
+
+
+router.post("/verify-otp", verifyOtp);
+router.post("/generate-otp",generateOtp);
+
+
+
+
+
+module.exports = router;

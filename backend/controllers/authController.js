@@ -1,0 +1,372 @@
+const { sendOTP } = require("../utils/mailer");
+const User = require("../models/User");
+const Admin = require("../models/Admin");
+const Candidate = require("../models/Candidate");
+const transporter = require("../config/transporter");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const SECRET_KEY = process.env.JWT_SECRET || "your_secret_key"; // Replace with an env variable
+
+
+exports.generateOtp = async (req, res) => {
+  const { email } = req.body;
+
+
+    // Generate a 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000);
+
+    // Create a JWT token containing the OTP
+    const token = jwt.sign({ email, otp }, process.env.JWT_SECRET, { expiresIn: "10m" });
+
+    // Use the mailer module to send the OTP
+    sendOTP(email, otp);
+
+    res.status(200).json({ message: "OTP sent to your email.", token });
+  };
+
+  exports.verifyOtp = async (req, res) => {
+    const { token, otp } = req.body;
+  
+    try {
+      // Verify the token
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  
+      // Convert both OTP values to strings and trim them
+      const decodedOtp = decoded.otp.toString().trim();
+      const receivedOtp = otp.trim();
+  
+      // Debugging log for verification
+      console.log("Decoded OTP:", decodedOtp, "Type:", typeof decodedOtp, "Length:", decodedOtp.length);
+      console.log("Received OTP:", receivedOtp, "Type:", typeof receivedOtp, "Length:", receivedOtp.length);
+      console.log(decodedOtp===receivedOtp);
+  
+      // Check if the provided OTP matches
+      const isOtpValid = decodedOtp === receivedOtp;
+      if (decodedOtp===receivedOtp) {
+       return res.status(200).json({ message: "OTP verified successfully!" });
+        
+      }
+  
+      // OTP is invalid, proceed with further actions
+      return res.status(400).json({ message: "Invalid OTP" });
+      
+  
+    } catch (error) {
+      if (error.name === "TokenExpiredError") {
+        return res.status(400).json({ message: "OTP expired. Please generate a new one." });
+      }
+      console.error("Error verifying OTP:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  };
+
+
+  exports.checkCandidate = async (req, res) => {
+    const { email } = req.body;
+  
+    try {
+      const candidate = await Candidate.findOne({ email });
+  
+      if (candidate) {
+        // Candidate exists, send a 400 or 404 error with a message
+        return res.status(400).json({ message: "Candidate already exists, please login instead." });
+      }
+      
+      // Candidate doesn't exist, send a success response
+      return res.status(200).json({ message: "Candidate doesn't exist. You can generate OTP." });
+    } catch (error) {
+      console.error("Error checking candidate:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  };
+
+
+exports.candidateRegister = async (req, res) => {
+  const { name, email, profile } = req.body;
+
+  try {
+    // Check if the candidate already exists
+    const existingCandidate = await Candidate.findOne({ email });
+    if (existingCandidate) {
+      return res.status(400).json({ message: "Candidate already exists" });
+    }
+
+    // Create and save the candidate
+    const newCandidate = new Candidate({
+      name,
+      email,
+      profile,
+      isVerified: true, // Since OTP was verified already
+    });
+    await newCandidate.save();
+
+    res.status(201).json({ message: "Candidate registered successfully." });
+  } catch (error) {
+    console.error("Error during candidate registration:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+// Candidate login (without password)
+exports.candidateLogin = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    // Find candidate by email (assuming email is unique)
+    const candidate = await Candidate.findOne({ email: email.toLowerCase() });
+
+    // If candidate doesn't exist, return error
+    if (!candidate) {
+      return res.status(404).json({ message: "Candidate not found, please register first." });
+    }
+
+    // Generate JWT token for candidate
+    const token = jwt.sign({ id: candidate._id, role: "candidate" }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+    // Return success response with the token
+    res.status(200).json({ message: "Login successful", token });
+  } catch (error) {
+    console.error("Error during candidate login:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+exports.candidateStatus = async (req, res) => {
+  try {
+    // Validate request
+    if (!req.user || !req.user.id) {
+      return res.status(400).json({ message: "Invalid request. Candidate not authenticated." });
+    }
+
+    const candidateId = req.user.id; // Get candidate ID from JWT token
+
+    // Fetch candidate details from the database
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return res.status(404).json({ message: "Candidate not found." });
+    }
+
+    // Respond with approval status
+    return res.status(200).json({
+      approved: candidate.approved,
+      name: candidate.name,
+      email: candidate.email,
+    });
+  } catch (error) {
+    console.error("Error in candidateStatus:", error.message, error.stack);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Register user
+exports.userRegister = async (req, res) => {
+  const { name, walletAddress, email } = req.body;
+
+  try {
+    // Check if the User already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
+    // Create and save the User
+    const newUser = new User({
+      name,
+      walletAddress,
+      email,
+      isVerified: true, // Since OTP was verified already
+    });
+    await newUser.save();
+
+    res.status(201).json({ message: "User registered successfully." });
+  } catch (error) {
+    console.error("Error during User registration:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// Login user
+exports.userLogin = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    // Find candidate by email (assuming email is unique)
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    // If user doesn't exist, return error
+    if (!user) {
+      return res.status(404).json({ message: "User not found, please register first." });
+    }
+
+    // Generate JWT token for candidate
+    const token = jwt.sign({ id: user._id, role:"user" }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+    // Return success response with the token
+    res.status(200).json({ message: "Login successful", token });
+  } catch (error) {
+    console.error("Error during user login:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+
+
+exports.checkUser = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const user = await User.findOne({ email });
+
+    if (user) {
+      // user exists, send a 400 or 404 error with a message
+      return res.status(400).json({ message: "user already exists, please login instead." });
+    }
+    
+    // Candidate doesn't exist, send a success response
+    return res.status(200).json({ message: "user doesn't exist. You can generate OTP." });
+  } catch (error) {
+    console.error("Error checking user:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+exports.userStatus = async (req, res) => {
+  try {
+    // Validate request
+    if (!req.user || !req.user.id) {
+      return res.status(400).json({ message: "Invalid request. User not authenticated." });
+    }
+
+    const userId = req.user.id; // Get user ID from JWT token
+
+    // Fetch user details from the database
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Respond with approval status
+    return res.status(200).json({
+      approved: user.approved,
+      name: user.name,
+      email: user.email,
+    });
+  } catch (error) {
+    console.error("Error in userStatus:", error.message, error.stack);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+exports.getWalletAddress = async (req, res) => {
+  try {
+      // Assuming the user's ID is stored in the session
+      const userId = req.session.userId; 
+      if (!userId) {
+          return res.status(400).json({ error: "User ID not provided in session" });
+      }
+
+      // Find the user in the database
+      const user = await User.findById(userId);
+      if (user) {
+          return res.json({ walletAddress: user.walletAddress });
+      } else {
+          return res.status(404).json({ error: "User not found" });
+      }
+  } catch (error) {
+      console.error("Error fetching user's wallet address:", error);
+      res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
+exports.getWalletAddressByEmail = async (req, res) => {
+  const { email } = req.params; // Extract email from request parameters
+
+  try {
+      const user = await User.findOne({ email }); // Find user by email
+      if (user && user.walletAddress) {
+          res.json({ walletAddress: user.walletAddress });
+      } else {
+          res.status(404).json({ message: "Wallet address not found for this user." });
+      }
+  } catch (error) {
+      console.error("Error fetching wallet address:", error);
+      res.status(500).json({ message: "Server error while retrieving wallet address." });
+  }
+};
+
+
+
+
+
+
+
+
+//admin register
+exports.adminRegister = async (req, res) => {
+  const { name, password } = req.body;
+
+  // Validate input
+  if (!name || !password) {
+    return res.status(400).json({ message: "Name and password are required." });
+  }
+
+  try {
+    // Check if the admin already exists
+    const existingAdmin = await Admin.findOne({ name: name.toLowerCase() });
+    if (existingAdmin) {
+      return res.status(400).json({ message: "Admin already exists." });
+    }
+
+    // Create and save the admin
+    const newAdmin = new Admin({
+      name: name.toLowerCase(),
+      password, // Password will be hashed automatically by the pre-save middleware
+    });
+    await newAdmin.save();
+
+    res.status(201).json({ message: "Admin registered successfully." });
+  } catch (error) {
+    console.error("Error during admin registration:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+//admin login
+exports.adminLogin = async (req, res) => {
+  const { name, password } = req.body;
+
+  try {
+    const admin = await Admin.findOne({ name: name.toLowerCase() });
+    if (!admin || !(await bcrypt.compare(password, admin.password))) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign({ id: admin._id, role: "admin" }, SECRET_KEY, { expiresIn: "1h" });
+
+    res.status(200).json({ message: "Login successful", token });
+  } catch (error) {
+    console.error("Error during admin login:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+
+
