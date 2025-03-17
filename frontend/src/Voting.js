@@ -116,40 +116,6 @@ function Voting() {
         }
     };
 
-  
-
-    // const handleVote = async (e) => {
-    //     e.preventDefault();
-        
-    //     if (!contractAddress || selectedCandidate === null) {
-    //         setMessage("Please select a candidate to vote!");
-    //         return;
-    //     }
-    
-    //     // Check if the election has started and not ended
-    //     const isVotingActive = await checkElectionStatus();
-    //     if (!isVotingActive) {
-    //         setMessage("Voting has not started yet or has already ended.");
-    //         return;
-    //     }
-    
-    //     try {
-    //         await window.ethereum.request({ method: "eth_requestAccounts" });
-    
-    //         const provider = new ethers.providers.Web3Provider(window.ethereum);
-    //         const signer = provider.getSigner();
-    //         const votingContract = new ethers.Contract(contractAddress, VotingContractABI.abi, signer);
-    
-    //         const tx = await votingContract.vote(selectedCandidate);
-    //         setMessage("Transaction sent. Waiting for confirmation...");
-    
-    //         await tx.wait();
-    //         setMessage(`Vote cast successfully for ${candidates[selectedCandidate].name}!`);
-    //     } catch (error) {
-    //         console.error("Transaction failed", error);
-    //         setMessage("Transaction failed: " + error.message);
-    //     }
-    // };
     const handleVote = async (e) => {
         e.preventDefault();
         
@@ -200,19 +166,10 @@ function Voting() {
 
     return (
         <div style={{ padding: "20px" }}>
-            <h1>Voting Application</h1>
+            <h1><center>Vote For Your Candidate</center></h1>
 
             <form onSubmit={handleVote}>
-                <label>
-                    <p>Enter Voter's Wallet Address (optional):</p>
-                    <input
-                        type="text"
-                        value={voterAddress}
-                        onChange={(e) => setVoterAddress(e.target.value)}
-                        placeholder="Enter voter's wallet address"
-                        style={{ width: "300px", padding: "10px" }}
-                    />
-                </label>
+               
 
                 <h2>Select a Candidate:</h2>
                 {candidates.length > 0 ? (

@@ -1,11 +1,13 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const fileUpload = require("express-fileupload");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const bcrypt = require("bcrypt");
 const bodyParser = require("body-parser");
 const authRoutes = require("./routes/authRoutes");
 const electionRoutes = require("./routes/electionRoutes");
+const multer = require("multer");
 dotenv.config();
 
 const Candidate = require("./models/Candidate");
@@ -13,9 +15,15 @@ const User = require("./models/User");
 const Admin = require("./models/Admin");
 
 const app = express();
-app.use(bodyParser.json());
+
 app.use(cors({origin:"*"}));
-app.use(express.json());
+
+
+app.use(express.json({ limit: '50mb' })); // Parse JSON payloads
+app.use(express.urlencoded({ limit: '50mb', extended: true })); // Parse URL-encoded payloads
+app.use(fileUpload());
+
+app.use(multer().single("faceImage")); // Ensure multer processes file uploads
 
 mongoose.connect(process.env.MONGO_URI)
 .then(async () =>{

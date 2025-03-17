@@ -6,6 +6,14 @@ const transporter = require("../config/transporter");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const SECRET_KEY = process.env.JWT_SECRET || "your_secret_key"; // Replace with an env variable
+const cloudinary = require("cloudinary").v2;
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
 
 
 exports.generateOtp = async (req, res) => {
@@ -170,32 +178,50 @@ exports.candidateStatus = async (req, res) => {
 
 
 
-// Register user
-exports.userRegister = async (req, res) => {
-  const { name, walletAddress, email } = req.body;
 
+
+exports.userRegister = async (req, res) => {
   try {
-    // Check if the User already exists
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
+    const { name, email, walletAddress, faceImage } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !walletAddress || !faceImage) {
+      return res.status(400).json({ message: "Name, email, walletAddress, and faceImage are required." });
     }
 
-    // Create and save the User
+    // Upload Base64 image to Cloudinary
+    const uploadedImage = await cloudinary.uploader.upload(faceImage, {
+      folder: 'user_uploads',
+    });
+
+    // Save user data in MongoDB
     const newUser = new User({
       name,
-      walletAddress,
       email,
-      isVerified: true, // Since OTP was verified already
+      walletAddress,
+      faceImageUrl: uploadedImage.secure_url, // Store Cloudinary image URL
     });
+
     await newUser.save();
 
-    res.status(201).json({ message: "User registered successfully." });
+    return res.status(201).json({ message: "User registered successfully!", user: newUser });
   } catch (error) {
-    console.error("Error during User registration:", error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("Registration Error:", error);
+
+    // Handle Cloudinary errors
+    if (error.message.includes("Cloudinary")) {
+      return res.status(500).json({ message: "Failed to upload image to Cloudinary. Please try again." });
+    }
+
+    // Handle duplicate key errors (e.g., duplicate email)
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Email or walletAddress already exists." });
+    }
+
+    res.status(500).json({ message: "Server error. Please try again." });
   }
 };
+
 
 // Login user
 exports.userLogin = async (req, res) => {
@@ -366,6 +392,10 @@ exports.adminLogin = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+
+
+
 
 
 

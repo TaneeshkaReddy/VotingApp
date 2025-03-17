@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -9,6 +9,53 @@ const UserRegister = () => {
   const [message, setMessage] = useState("");
   const [token, setToken] = useState(""); // Store OTP token
   const navigate = useNavigate();
+  
+
+  const [webcams, setWebcams] = useState([]);
+  const [selectedWebcam, setSelectedWebcam] = useState("");
+  const [stream, setStream] = useState(null);
+  const [capturedImage, setCapturedImage] = useState(null);
+  const [blob, setBlob] = useState(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    async function getWebcams() {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter((device) => device.kind === "videoinput");
+      setWebcams(videoDevices);
+      if (videoDevices.length > 0) {
+        setSelectedWebcam(videoDevices[0].deviceId);
+      }
+    }
+    getWebcams();
+  }, []);
+
+  const startWebcam = async () => {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+    }
+
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: { deviceId: selectedWebcam ? { exact: selectedWebcam } : undefined },
+      });
+      videoRef.current.srcObject = newStream;
+      setStream(newStream);
+    } catch (error) {
+      console.error("Error accessing webcam:", error);
+    }
+  };
+
+
+  const captureImage = () => {
+    const canvas = canvasRef.current;
+    const context = canvas.getContext("2d");
+    context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+    const base64Image = canvas.toDataURL("image/png"); // Convert canvas image to Base64
+    setCapturedImage(base64Image);
+  };
+  
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,28 +65,23 @@ const UserRegister = () => {
     setOtp(e.target.value);
   };
 
-
-  // Submit form to generate OTP
   const handleGenerateOtp = async (e) => {
     e.preventDefault();
-  
-    const userExists = await checkUserExists();  // Check if the candidate exists
-    if (!userExists) {
-      // If the candidate exists, do not proceed with OTP generation
-      return;
-    }
-  
+    const userExists = await checkUserExists();
+    if (!userExists) return;
+
     try {
       const response = await axios.post("http://localhost:5000/api/auth/generate-otp", {
         email: form.email,
       });
-  
+
+      
+
       setMessage(response.data.message || "OTP sent to your email.");
-      setToken(response.data.token); // Save the OTP token
-      setOtpFieldVisible(true); // Show the OTP input field
+      setToken(response.data.token);
+      setOtpFieldVisible(true);
     } catch (error) {
-      const errorMsg = error.response?.data?.message || "Error generating OTP.";
-      setMessage(errorMsg);
+      setMessage(error.response?.data?.message || "Error generating OTP.");
     }
   };
 
@@ -48,66 +90,98 @@ const UserRegister = () => {
       const response = await axios.post("http://localhost:5000/api/auth/check-user", {
         email: form.email,
       });
-  
-      // If user doesn't exist, the response status will be 200
+
       if (response.status === 200) {
-        // user doesn't exist, so we proceed to generate OTP
         console.log("User doesn't exist. Proceeding with OTP generation.");
       }
     } catch (error) {
-      // If the user exists, the response status will be 400 (or 404)
-      const errorMsg = error.response?.data?.message || "Error checking user existence.";
-      setMessage(errorMsg);
-      // Stop further execution (Don't generate OTP if user exists)
+      setMessage(error.response?.data?.message || "Error checking user existence.");
       return false;
     }
-  
-    return true; // Continue if user doesn't exist
+    return true;
   };
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    console.log("OTP sent to backend:", otp, "Type:", typeof otp);
-  
+
     try {
-      // First, verify the OTP
       const verifyResponse = await axios.post("http://localhost:5000/api/auth/verify-otp", {
         token,
-        otp
+        otp,
       });
-  
+
       if (verifyResponse.status === 200) {
-        // OTP verified successfully, proceed with registration
-        await handleRegister();
+        setMessage("OTP verified successfully. Registering user...");
+        await handleRegister(); // Wait for registration to complete
       } else {
         setMessage("OTP verification failed. Please check your OTP.");
       }
     } catch (error) {
-      const errorMsg = error.response?.data?.message || "An error occurred during OTP verification.";
-      setMessage(errorMsg);
+      setMessage(error.response?.data?.message || "An error occurred during OTP verification.");
     }
   };
 
+ 
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("name", form.name);
+  //     formData.append("email", form.email);
+  //     formData.append("walletAddress", form.walletAddress);
+
+  //     // if (capturedImage) {
+  //     //   const blob = await fetch(capturedImage).then((res) => res.blob());
+  //       formData.append("faceImage", blob, "captured-image.png");
+      
+
+  //     // Log FormData for debugging
+  //     for (let pair of formData.entries()) {
+  //       console.log(pair[0], pair[1]);
+  //     }
+
+  //     const registerResponse = await axios.post("http://localhost:5000/api/auth/user-register", formData, {
+  //       headers: {
+  //         "Content-Type": "multipart/form-data", // Ensure proper content type
+  //       },
+  //     });
+
+  //     if (registerResponse.status === 201) {
+  //       setMessage(registerResponse.data.message || "Successfully registered.");
+  //       navigate("/user-login"); // Redirect to login page
+  //     } else {
+  //       setMessage("Registration failed. Please try again.");
+  //     }
+  //   } catch (error) {
+  //     setMessage(error.response?.data?.message || "An error occurred during registration.");
+  //   }
+  // };
   const handleRegister = async () => {
     try {
-      // Call the candidateRegister route
-      const registerResponse = await axios.post("http://localhost:5000/api/auth/user-register", {
+      // Prepare the payload
+      const payload = {
         name: form.name,
-        walletAddress:form.walletAddress,
-        email: form.email, // Ensure email is provided in the form
-       
+        email: form.email,
+        walletAddress: form.walletAddress,
+        faceImage: capturedImage, // Base64-encoded image
+      };
+  
+      // Log payload for debugging
+      console.log("Payload:", payload);
+  
+      // Send the request
+      const registerResponse = await axios.post("http://localhost:5000/api/auth/user-register", payload, {
+        headers: {
+          "Content-Type": "application/json", // Set content type to JSON
+        },
       });
   
       if (registerResponse.status === 201) {
-        // Registration successful
         setMessage(registerResponse.data.message || "Successfully registered.");
-        navigate("/user-login"); // Navigate to login page after success
+        navigate("/user-login"); // Redirect to login page
       } else {
         setMessage("Registration failed. Please try again.");
       }
     } catch (error) {
-      const errorMsg = error.response?.data?.message || "An error occurred during registration.";
-      setMessage(errorMsg);
+      setMessage(error.response?.data?.message || "An error occurred during registration.");
     }
   };
 
@@ -115,35 +189,31 @@ const UserRegister = () => {
     <div>
       <h2>Register</h2>
       {!otpFieldVisible ? (
-        <form onSubmit={handleGenerateOtp}>
-          <input
-            name="name"
-            placeholder="Name"
-            value={form.name}
-            onChange={handleChange}
-          />
-          <input
-            name="walletAddress"
-            placeholder="Wallet Address"
-            value={form.walletAddress}
-            onChange={handleChange}
-          />
-          <input
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-          />
+        <form onSubmit={handleGenerateOtp} encType="multipart/form-data">
+          <input name="name" placeholder="Name" value={form.name} onChange={handleChange} required />
+          <input name="walletAddress" placeholder="Wallet Address" value={form.walletAddress} onChange={handleChange} required />
+          <input name="email" placeholder="Email" value={form.email} onChange={handleChange} required />
+
+          <select value={selectedWebcam} onChange={(e) => setSelectedWebcam(e.target.value)}>
+            {webcams.map((webcam) => (
+              <option key={webcam.deviceId} value={webcam.deviceId}>
+                {webcam.label || `Camera ${webcam.deviceId}`}
+              </option>
+            ))}
+          </select>
+
+          <button type="button" onClick={startWebcam}>Start Webcam</button>
+          <video ref={videoRef} autoPlay width="320" height="240"></video>
+          <canvas ref={canvasRef} width="320" height="240" style={{ display: "none" }}></canvas>
+
+          <button type="button" onClick={captureImage}>Capture Image</button>
+          {capturedImage && <img src={capturedImage} alt="Captured" width="320" height="240" />}
+
           <button type="submit">Register</button>
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp}>
-          <input
-            name="otp"
-            placeholder="Enter OTP"
-            value={otp}
-            onChange={handleOtpChange}
-          />
+          <input name="otp" placeholder="Enter OTP" value={otp} onChange={handleOtpChange} required />
           <button type="submit">Verify OTP</button>
         </form>
       )}

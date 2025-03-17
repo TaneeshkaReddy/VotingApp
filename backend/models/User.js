@@ -1,3 +1,15 @@
+// const mongoose = require("mongoose");
+
+// const userSchema = new mongoose.Schema({
+//   name: { type: String, required: true },
+//   walletAddress: { type: String, required: true },
+//   email: { type: String, required: true, unique: true },
+//   isVerified: { type: Boolean, default: false },
+//   approved: { type: Boolean, default: false }, // Approval status
+// }, { timestamps: true }); // Adds createdAt and updatedAt fields
+
+// module.exports = mongoose.model("User", userSchema);
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
@@ -6,9 +18,11 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   isVerified: { type: Boolean, default: false },
   approved: { type: Boolean, default: false }, // Approval status
-}, { timestamps: true }); // Adds createdAt and updatedAt fields
+  faceImageUrl: { type: String, required: true }, // Stores Cloudinary image URL
+}, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema);
+
 
 
 

@@ -1,4 +1,5 @@
 const express = require("express");
+
 const { userRegister, userLogin,adminRegister,adminLogin,candidateLogin,candidateRegister,verifyOtp,generateOtp,checkCandidate,checkUser,userStatus,candidateStatus,getWalletAddress,getWalletAddressByEmail} = require("../controllers/authController");
 
 
@@ -25,13 +26,15 @@ const authenticate = (req, res, next) => {
   }
 };
 
-module.exports = authenticate;
+exports.authenticate = authenticate;
+
 
 
 
 //user
 router.post("/user-login", userLogin);
-router.post("/user-register", userRegister);
+//router.post("/user-register", upload.single("faceImage"),userRegister);
+router.post("/user-register",userRegister);
 router.post("/check-user", checkUser);
 router.get("/user-status",authenticate,userStatus);
 router.get("/get-wallet-address",getWalletAddress);
