@@ -7,6 +7,7 @@ const bcrypt = require("bcrypt");
 const bodyParser = require("body-parser");
 const authRoutes = require("./routes/authRoutes");
 const electionRoutes = require("./routes/electionRoutes");
+const faceRecognitionRoutes = require("./routes/faceRecognitionRoutes");
 const multer = require("multer");
 dotenv.config();
 
@@ -91,6 +92,7 @@ app.post("/adminRegister", async (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/elections", electionRoutes);
+app.use("/api/face", faceRecognitionRoutes);
 
 
 app.listen(5000, () => {

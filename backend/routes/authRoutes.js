@@ -1,6 +1,6 @@
 const express = require("express");
 
-const { userRegister, userLogin,adminRegister,adminLogin,candidateLogin,candidateRegister,verifyOtp,generateOtp,checkCandidate,checkUser,userStatus,candidateStatus,getWalletAddress,getWalletAddressByEmail} = require("../controllers/authController");
+const { userRegister, userLogin,adminRegister,adminLogin,candidateLogin,candidateRegister,verifyOtp,generateOtp,checkCandidate,checkUser,userStatus,candidateStatus,getWalletAddress,getWalletAddressByEmail,getUserFaceURL} = require("../controllers/authController");
 
 
 
@@ -39,6 +39,7 @@ router.post("/check-user", checkUser);
 router.get("/user-status",authenticate,userStatus);
 router.get("/get-wallet-address",getWalletAddress);
 router.get("/get-wallet-address-by-email/:email",getWalletAddressByEmail);
+router.get("/get-user-face-url/:email",getUserFaceURL);
 
 
 //admin

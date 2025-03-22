@@ -180,6 +180,53 @@ exports.candidateStatus = async (req, res) => {
 
 
 
+// exports.userRegister = async (req, res) => {
+//   try {
+//     const { name, email, walletAddress, faceImage } = req.body;
+
+//     // Validate required fields
+//     if (!name || !email || !walletAddress || !faceImage) {
+//       return res.status(400).json({ message: "Name, email, walletAddress, and faceImage are required." });
+//     }
+
+//     // Upload Base64 image to Cloudinary
+//     const uploadedImage = await cloudinary.uploader.upload(faceImage, {
+//       folder: 'user_uploads',
+//     });
+
+//     // Save user data in MongoDB
+//     const newUser = new User({
+//       name,
+//       email,
+//       walletAddress,
+//       faceImageUrl: uploadedImage.secure_url, // Store Cloudinary image URL
+//     });
+
+//     await newUser.save();
+
+//     return res.status(201).json({ message: "User registered successfully!", user: newUser });
+//   } catch (error) {
+//     console.error("Registration Error:", error);
+
+//     // Handle Cloudinary errors
+//     if (error.message.includes("Cloudinary")) {
+//       return res.status(500).json({ message: "Failed to upload image to Cloudinary. Please try again." });
+//     }
+
+//     // Handle duplicate key errors (e.g., duplicate email)
+//     if (error.code === 11000) {
+//       return res.status(400).json({ message: "Email or walletAddress already exists." });
+//     }
+
+//     res.status(500).json({ message: "Server error. Please try again." });
+//   }
+// };
+
+
+// Login user
+
+
+
 exports.userRegister = async (req, res) => {
   try {
     const { name, email, walletAddress, faceImage } = req.body;
@@ -189,17 +236,31 @@ exports.userRegister = async (req, res) => {
       return res.status(400).json({ message: "Name, email, walletAddress, and faceImage are required." });
     }
 
+    // Validate the faceImage (ensure it's a valid Base64 string)
+    if (!faceImage.startsWith("data:image/")) {
+      return res.status(400).json({ message: "Invalid image format. Please provide a valid Base64 image." });
+    }
+
     // Upload Base64 image to Cloudinary
     const uploadedImage = await cloudinary.uploader.upload(faceImage, {
       folder: 'user_uploads',
     });
+
+    // Verify the Cloudinary response
+    if (!uploadedImage || !uploadedImage.public_id) {
+      throw new Error("Failed to upload image to Cloudinary.");
+    }
+
+    // Log the secure_url for debugging
+    console.log("Cloudinary secure_url:", uploadedImage.secure_url);
+    console.log("Cloudinary public_id:", uploadedImage.public_id);
 
     // Save user data in MongoDB
     const newUser = new User({
       name,
       email,
       walletAddress,
-      faceImageUrl: uploadedImage.secure_url, // Store Cloudinary image URL
+      faceImagePublicId: uploadedImage.public_id, // Store Cloudinary image URL
     });
 
     await newUser.save();
@@ -222,8 +283,6 @@ exports.userRegister = async (req, res) => {
   }
 };
 
-
-// Login user
 exports.userLogin = async (req, res) => {
   const { email } = req.body;
 
@@ -332,6 +391,56 @@ exports.getWalletAddressByEmail = async (req, res) => {
   } catch (error) {
       console.error("Error fetching wallet address:", error);
       res.status(500).json({ message: "Server error while retrieving wallet address." });
+  }
+};
+
+
+function getCloudinaryUrl(publicId, cloud_name,format="png") {
+  // try {
+  //   // Generate the Cloudinary URL using the public ID
+  //   const imageUrl = cloudinary.url(publicId, {
+  //     secure: true, // Use HTTPS
+  //   });
+
+  //   return imageUrl;
+  // } catch (error) {
+  //   console.error("Error generating image URL from Cloudinary:", error);
+  //   throw error;
+  // }
+ 
+    return `https://res.cloudinary.com/${cloud_name}/image/upload/${publicId}.${format}`;
+    //https://res.cloudinary.com/dcfwx3bd8/image/upload/v1742231897/user_uploads/nqwilyy2bukla5yexdlp.png
+}
+
+
+exports.getUserFaceURL = async (req, res) => {
+  const { email } = req.params; // Extract email from request parameters
+
+  try {
+    // Find the user by email
+    const user = await User.findOne({ email });
+
+    if (user && user.faceImagePublicId) {
+      // Fetch the image URL from Cloudinary using the public ID
+      console.log("user found");
+      console.log(`user email: ${user.email}`);
+      console.log(`user publicid: ${user.faceImagePublicId}`);
+      
+      // Replace with your Cloudinary cloud name
+const publicId = user.faceImagePublicId;// Replace with your PublicId
+const imageUrl = getCloudinaryUrl(publicId, process.env.CLOUDINARY_CLOUD_NAME);
+
+
+      //const imageUrl = await fetchImageUrlFromCloudinary(user.faceImagePublicId);
+
+      // Return only the image URL in the response
+      res.json({ imageUrl });
+    } else {
+      res.status(404).json({ message: "faceImagePublicId not found for this user." });
+    }
+  } catch (error) {
+    console.error("Error fetching faceImagePublicId or image URL:", error);
+    res.status(500).json({ message: "Server error while retrieving faceImagePublicId or image URL." });
   }
 };
 

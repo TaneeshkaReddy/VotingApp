@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   isVerified: { type: Boolean, default: false },
   approved: { type: Boolean, default: false }, // Approval status
-  faceImageUrl: { type: String, required: true }, // Stores Cloudinary image URL
+  faceImagePublicId: { type: String, required: true }, // Stores Cloudinary image URL
 }, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema);

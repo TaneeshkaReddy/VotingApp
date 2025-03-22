@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useRef } from "react";
 import axios from "axios";
 import { ethers } from "ethers";
 import VotingContractABI from "./artifacts/Voting.json";
@@ -14,8 +14,23 @@ function Voting() {
     const [contractAddress, setContractAddress] = useState("");
     const [electionId, setElectionId] = useState("");
     const [userWalletAddress, setUserWalletAddress] = useState("");
+    const [voteButton,setVoteButton]=useState(true);
   
+      const [webcams, setWebcams] = useState([]);
+      const [selectedWebcam, setSelectedWebcam] = useState("");
+      const [stream, setStream] = useState(null);
+      const [capturedImage, setCapturedImage] = useState(null);
+      const [blob, setBlob] = useState(null);
+      const videoRef = useRef(null);
+      const canvasRef = useRef(null);
+      const [faceImageURL,setfaceImageURL]=useState("");
 
+      useEffect(() => {
+        if (capturedImage) {
+            console.log("Captured Image Updated:", capturedImage.substring(0, 50) + "...");
+        }
+    }, [capturedImage]);
+    
 
     useEffect(() => {
 
@@ -23,6 +38,7 @@ function Voting() {
 
         if (storedUserEmail) {
             fetchUserWalletAddress(storedUserEmail);
+            fetchUserFaceURL(storedUserEmail);
         } else {
             console.error("User details not found in localStorage.");
         }
@@ -41,6 +57,18 @@ function Voting() {
         }
     }, [contractAddress]); // Runs whenever contractAddress changes
 
+    useEffect(() => {
+        async function getWebcams() {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoDevices = devices.filter((device) => device.kind === "videoinput");
+          setWebcams(videoDevices);
+          if (videoDevices.length > 0) {
+            setSelectedWebcam(videoDevices[0].deviceId);
+          }
+        }
+        getWebcams();
+      }, []);
+
     const fetchUserWalletAddress = async (email) => {
         try {
             const response = await axios.get(`http://localhost:5000/api/auth/get-wallet-address-by-email/${email}`);
@@ -53,6 +81,20 @@ function Voting() {
             console.error("Error fetching wallet address:", error);
         }
     };
+
+    const fetchUserFaceURL = async (email) => {
+        try {
+          const response = await axios.get(`http://localhost:5000/api/auth/get-user-face-url/${email}`);
+          if (response.data.imageUrl) {
+            console.log("Fetched Face Image URL:", response.data.imageUrl);
+            setfaceImageURL(response.data.imageUrl);
+          } else {
+            console.warn("No faceImageURL found for this user.");
+          }
+        } catch (error) {
+          console.error("Error fetching faceImageURL:", error);
+        }
+      };
     
 
     const fetchContractAddress = async () => {
@@ -116,8 +158,109 @@ function Voting() {
         }
     };
 
+    // const startWebcam = async () => {
+    //     if (stream) {
+    //       stream.getTracks().forEach((track) => track.stop());
+    //     }
+    
+    //     try {
+    //       const newStream = await navigator.mediaDevices.getUserMedia({
+    //         video: { deviceId: selectedWebcam ? { exact: selectedWebcam } : undefined },
+    //       });
+    //       videoRef.current.srcObject = newStream;
+    //       setStream(newStream);
+    //     } catch (error) {
+    //       console.error("Error accessing webcam:", error);
+    //     }
+    //   };
+    const startWebcam = async () => {
+      if (stream) {
+          stream.getTracks().forEach(track => track.stop()); // Stop previous stream
+      }
+  
+      try {
+          const newStream = await navigator.mediaDevices.getUserMedia({
+              video: { deviceId: selectedWebcam ? { exact: selectedWebcam } : undefined },
+          });
+          videoRef.current.srcObject = newStream;
+          setStream(newStream);
+      } catch (error) {
+          console.error("Error accessing webcam:", error);
+      }
+  };
+  
+    
+    
+      // const captureImage = () => {
+      //   const canvas = canvasRef.current;
+      //   const context = canvas.getContext("2d");
+      //   context.clearRect(0, 0, canvas.width, canvas.height);
+      //   context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+      //   const base64Image = canvas.toDataURL("image/png"); // Convert canvas image to Base64
+      //   console.log("Captured Image (Base64):", base64Image.substring(0, 50) + "..."); // Log first 50 characters
+      //   setCapturedImage(base64Image);
+      // };
+
+      const captureImage = () => {
+        const canvas = canvasRef.current;
+        const video = videoRef.current;
+        
+        if (!canvas || !video) {
+            console.error("Canvas or Video element not found.");
+            return;
+        }
+        
+        // Ensure the canvas size matches the video size
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+        // Convert canvas image to Base64
+        const base64Image = canvas.toDataURL("image/png");
+    
+        console.log("Captured Image (Base64):", base64Image.substring(0, 50) + "...");
+    
+        // Ensure React state updates
+        setCapturedImage(base64Image);
+        console.log("State after update:", capturedImage); // This might still log old state
+    };
+
+      const CheckFacesMatch = async () => {
+        try {
+          console.log("Sending images for verification...");
+          console.log("Captured Image (Base64):", capturedImage.substring(0, 50) + "...");
+          console.log("Face Image URL:", faceImageURL);
+      
+          const response = await axios.post("http://localhost:5000/api/face/verify-face", {
+            new_img: capturedImage, // base64
+            old_img: faceImageURL, // URL
+          });
+      
+          if (response.data.verified) {
+            setMessage("Face verification successful. Proceeding to vote...");
+            setVoteButton(false);
+            return true;
+          } else {
+            setMessage("Face verification failed. Please try again.");
+            return false;
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          setMessage("An error occurred. Please try again.");
+          return false;
+        }
+      };
+
     const handleVote = async (e) => {
         e.preventDefault();
+
+
+        const faceMatched = await CheckFacesMatch();
+        if (!faceMatched) {
+            return; // Stop if faces do not match
+        }
         
         if (!contractAddress || selectedCandidate === null) {
             setMessage("Please select a candidate to vote!");
@@ -187,6 +330,22 @@ function Voting() {
                 ) : (
                     <p>Loading candidates...</p>
                 )}
+
+
+<select value={selectedWebcam} onChange={(e) => setSelectedWebcam(e.target.value)}>
+            {webcams.map((webcam) => (
+              <option key={webcam.deviceId} value={webcam.deviceId}>
+                {webcam.label || `Camera ${webcam.deviceId}`}
+              </option>
+            ))}
+          </select>
+
+          <button type="button" onClick={startWebcam}>Start Webcam</button>
+          <video ref={videoRef} autoPlay width="320" height="240"></video>
+          <canvas ref={canvasRef} width="320" height="240" style={{ display: "none" }}></canvas>
+
+          <button type="button" onClick={captureImage}>Capture Image</button>
+          {capturedImage && <img src={capturedImage} alt="Captured" width="320" height="240" />}
 
                 <button
                     type="submit"
