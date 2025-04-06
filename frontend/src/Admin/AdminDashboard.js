@@ -1,20 +1,22 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-
+import "./AdminDashboard.css";
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
   return (
-    <div>
-      <h1>Admin Dashboard</h1>
+    <div className="admin-dashboard">
+      <h1 className="admin-title">Admin Dashboard</h1>
 
-      <form onSubmit={(e) => { e.preventDefault(); navigate("/admin-login"); }}>
-        <button type="submit">Login</button>
-      </form>
+      <div className="admin-forms">
+        <form className="admin-form" onSubmit={(e) => { e.preventDefault(); navigate("/admin-login"); }}>
+          <button className="admin-button login" type="submit">Login</button>
+        </form>
 
-      <form onSubmit={(e) => { e.preventDefault(); navigate("/admin-register"); }}>
-        <button type="submit">Register</button>
-      </form>
+        {/* <form className="admin-form" onSubmit={(e) => { e.preventDefault(); navigate("/admin-register"); }}>
+          <button className="admin-button register" type="submit">Register</button>
+        </form> */}
+      </div>
     </div>
   );
 };

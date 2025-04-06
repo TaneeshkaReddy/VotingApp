@@ -1,0 +1,161 @@
+.home-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 2rem;
+}
+
+.home-title {
+  color: #2c3e50;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.home-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.home-button {
+  padding: 1rem 2rem;
+  background-color: #4a6bdf;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  min-width: 180px;
+  text-align: center;
+}
+
+.home-button:hover {
+  background-color: #3a5bd9;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.home-button:active {
+  transform: translateY(1px);
+}
+
+/* Specific button colors for different routes */
+.home-button.admin {
+  background-color: #6f42c1;
+}
+
+.home-button.admin:hover {
+  background-color: #5e32b1;
+}
+
+.home-button.user {
+  background-color: #28a745;
+}
+
+.home-button.user:hover {
+  background-color: #218838;
+}
+
+.home-button.results {
+  background-color: #fd7e14;
+}
+
+.home-button.results:hover {
+  background-color: #e66a00;
+}
+
+@media (max-width: 768px) {
+  .home-title {
+    font-size: 2rem;
+  }
+  
+  .home-buttons {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .home-button {
+    width: 100%;
+  }
+}
+
+
+/* Add this to your Home.css */
+.google-translate-container {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+/* Style the Google Translate dropdown */
+.goog-te-combo {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+  background-color: white;
+  color: #495057;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.goog-te-combo:hover {
+  border-color: #6f42c1;
+  box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.1);
+}
+
+.goog-te-combo:focus {
+  outline: none;
+  border-color: #6f42c1;
+  box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.25);
+}
+
+/* Hide the Google branding */
+.goog-logo-link {
+  display: none !important;
+}
+
+.goog-te-gadget {
+  color: transparent !important;
+}
+
+/* Style the dropdown options */
+.goog-te-menu-value span {
+  color: #495057 !important;
+}
+
+.goog-te-menu2 {
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border: none !important;
+}
+
+.goog-te-menu2-item div, 
+.goog-te-menu2-item:link div {
+  padding: 8px 12px !important;
+  color: #495057 !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+.goog-te-menu2-item:hover div {
+  background-color: #f8f9fa !important;
+  color: #2c3e50 !important;
+}
+
+
