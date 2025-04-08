@@ -3,29 +3,4 @@ frontend/.env
 backend/.env
 hardhat/.env
 
-# Ignore system files
-.DS_Store
-Thumbs.db
-
-# Ignore Node.js dependencies
-node_modules/
-npm-debug.log
-yarn-error.log
-pnpm-debug.log
-
-# Ignore build and cache files
-dist/
-build/
-.cache/
-out/
-
-# Ignore Hardhat-specific files
-hardhat/cache/
-hardhat/artifacts/
-
-# Ignore VS Code settings (optional)
-.vscode/
-
-# Ignore logs
-logs/
-*.log
+node_modules
