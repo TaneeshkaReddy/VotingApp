@@ -324,14 +324,33 @@ const PastElection = () => {
                 start: true  // Update the start field
             });
 
-            if (response.status === 200) {
-                setStartButton(true);  // Disable the Start button
-                setEndButton(false);    // Enable the End button
-                console.log("Election started successfully.");
+            // if (response.status === 200) {
+            //     setStartButton(true);  // Disable the Start button
+            //     setEndButton(false);    // Enable the End button
+            //     console.log("Election started successfully.");
 
-                // Fetch contract address AFTER election starts successfully
+            //     // Fetch contract address AFTER election starts successfully
+            //     await fetchContractAddress(electionId);
+            // } 
+            if (response.status === 200) {
+                setStartButton(true);  // Optional if you want to track globally
+                setEndButton(false);
+                console.log("Election started successfully.");
+            
+                // Update the local state for elections
+                setElections((prevElections) =>
+                    prevElections.map((election) =>
+                        election._id === electionId
+                            ? { ...election, start: true, ongoing: true }
+                            : election
+                    )
+                );
+            
+                // Fetch contract address AFTER updating the state
                 await fetchContractAddress(electionId);
-            } else {
+            }
+            
+            else {
                 console.error("Failed to start the election.");
             }
         } catch (error) {
@@ -409,12 +428,13 @@ const PastElection = () => {
                   
                 if (!winnerNames || winnerNames.length === 0) {
                 console.warn("No winner(s) found on the blockchain.");
-                return;
+                setTheWinners([]);
                 }
-
+                else{
                 setTheWinners(winnerNames);
                 console.log("Winner fetched from blockchain:", winnerNames);
-            } catch (error) {
+                }
+            }catch (error) {
                 console.error("Error fetching winner from blockchain:", error);
                 return;
             }
@@ -423,7 +443,7 @@ const PastElection = () => {
             var updateResponse;
             try {
                 updateResponse = await axios.put(`http://localhost:5000/api/elections/${electionId}/add-winner`, {
-                    winner: winnerNames,
+                    winner: thewinners,
                     ongoing: false
                 });
     

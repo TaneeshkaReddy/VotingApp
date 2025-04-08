@@ -31,7 +31,7 @@ const electionSchema = new mongoose.Schema({
   ongoing: {
     type: Boolean,
     required: true,
-    default: false, // Default to false, will be true when election is active
+    default: true, // Default to false, will be true when election is active
   },
   winner: {
     type: [String], // Store multiple winners in case of a tie

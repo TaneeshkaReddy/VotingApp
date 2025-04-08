@@ -260,7 +260,7 @@ const CreateElection = () => {
           />
         </div>
         
-        <div className="form-group">
+        {/* <div className="form-group">
           <label htmlFor="ongoing">Is the election ongoing?</label>
           <select
             id="ongoing"
@@ -273,7 +273,7 @@ const CreateElection = () => {
             <option value="true">Yes</option>
             <option value="false">No</option>
           </select>
-        </div>
+        </div> */}
         
         <button className="create-button" type="submit">
           Create Election

@@ -309,22 +309,50 @@ exports.userLogin = async (req, res) => {
 
 
 
+// exports.checkUser = async (req, res) => {
+//   const { email,walletAddress } = req.body;
+
+//   try {
+//     const user = await User.findOne({ email });
+
+//     if (user) {
+//       // user exists, send a 400 or 404 error with a message
+//       return res.status(400).json({ message: "user already exists, please login instead." });
+//     }
+    
+//     // Candidate doesn't exist, send a success response
+//     return res.status(200).json({ message: "user doesn't exist. You can generate OTP." });
+//   } catch (error) {
+//     console.error("Error checking user:", error);
+//     return res.status(500).json({ message: "Internal server error" });
+//   }
+// };
+
 exports.checkUser = async (req, res) => {
-  const { email } = req.body;
+  const { email, walletAddress } = req.body;
 
   try {
-    const user = await User.findOne({ email });
+    const existingUser = await User.findOne({
+      $or: [
+        { email },
+        { walletAddress }
+      ]
+    });
 
-    if (user) {
-      // user exists, send a 400 or 404 error with a message
-      return res.status(400).json({ message: "user already exists, please login instead." });
+    if (existingUser) {
+      return res.status(400).json({
+        message: "User with this email or wallet address already exists. Please log in instead."
+      });
     }
-    
-    // Candidate doesn't exist, send a success response
-    return res.status(200).json({ message: "user doesn't exist. You can generate OTP." });
+
+    return res.status(200).json({
+      message: "User does not exist. You can generate OTP."
+    });
   } catch (error) {
     console.error("Error checking user:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({
+      message: "Internal server error"
+    });
   }
 };
 
@@ -413,7 +441,7 @@ function getCloudinaryUrl(publicId, cloud_name,format="png") {
 }
 
 
-exports.getUserFaceURL = async (req, res) => {
+exports.getUserFacePublicId = async (req, res) => {
   const { email } = req.params; // Extract email from request parameters
 
   try {
@@ -434,7 +462,7 @@ const imageUrl = getCloudinaryUrl(publicId, process.env.CLOUDINARY_CLOUD_NAME);
       //const imageUrl = await fetchImageUrlFromCloudinary(user.faceImagePublicId);
 
       // Return only the image URL in the response
-      res.json({ imageUrl });
+      res.json({ publicId });
     } else {
       res.status(404).json({ message: "faceImagePublicId not found for this user." });
     }
