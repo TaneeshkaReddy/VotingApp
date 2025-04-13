@@ -277,69 +277,69 @@ exports.getOngoingElection = async (req, res) => {
 
 
   // In your backend route handler (Express.js)
-//   exports.electionWinner = async (req, res) => {
-//     const { id } = req.params;
-//     const { winner, ongoing } = req.body;
+  exports.electionWinner = async (req, res) => {
+    const { id } = req.params;
+    const { winner, ongoing } = req.body;
 
-//     if (!winner || (Array.isArray(winner) && winner.length === 0)) {
-//         return res.status(400).json({ message: "Winner is required." });
-//     }
+    if (!winner || (Array.isArray(winner) && winner.length === 0)) {
+        return res.status(400).json({ message: "Winner is required." });
+    }
 
-//     try {
-//         const updatedElection = await Election.findByIdAndUpdate(
-//             id,
-//             { 
-//               winner:Array.isArray(winner) ? winner : [winner],
-//               ongoing 
-//             },
-//             { new: true, runValidators: true }  // Ensures data integrity
-//         );
+    try {
+        const updatedElection = await Election.findByIdAndUpdate(
+            id,
+            { 
+              winner:Array.isArray(winner) ? winner : [winner],
+              ongoing 
+            },
+            { new: true, runValidators: true }  // Ensures data integrity
+        );
 
-//         if (!updatedElection) {
-//             return res.status(404).json({ message: "Election not found." });
-//         }
+        if (!updatedElection) {
+            return res.status(404).json({ message: "Election not found." });
+        }
 
-//         res.status(200).json(updatedElection);
-//     } catch (error) {
-//         res.status(500).json({ message: "Error updating election.", error: error.message });
-//     }
-// };
-
-exports.electionWinner = async (req, res) => {
-  const { id } = req.params;
-  let { winner, ongoing } = req.body;
-
-  try {
-      // Check for empty or missing winner
-      if (!winner || (Array.isArray(winner) && winner.length === 0)) {
-          winner = ["no votes for any candidate"];
-      } else if (!Array.isArray(winner)) {
-          winner = [winner]; // Ensure it's always an array
-      }
-
-      const updatedElection = await Election.findByIdAndUpdate(
-          id,
-          { winner, ongoing },
-          { new: true, runValidators: true }
-      );
-
-      if (!updatedElection) {
-          return res.status(404).json({ message: "Election not found." });
-      }
-
-      res.status(200).json({
-          success: true,
-          message: "Election updated successfully.",
-          election: updatedElection
-      });
-  } catch (error) {
-      res.status(500).json({
-          success: false,
-          message: "Error updating election.",
-          error: error.message
-      });
-  }
+        res.status(200).json(updatedElection);
+    } catch (error) {
+        res.status(500).json({ message: "Error updating election.", error: error.message });
+    }
 };
+
+// exports.electionWinner = async (req, res) => {
+//   const { id } = req.params;
+//   let { winner, ongoing } = req.body;
+
+//   try {
+//       // Check for empty or missing winner
+//       if (!winner || (Array.isArray(winner) && winner.length === 0)) {
+//           winner = ["no votes for any candidate"];
+//       } else if (!Array.isArray(winner)) {
+//           winner = [winner]; // Ensure it's always an array
+//       }
+
+//       const updatedElection = await Election.findByIdAndUpdate(
+//           id,
+//           { winner, ongoing },
+//           { new: true, runValidators: true }
+//       );
+
+//       if (!updatedElection) {
+//           return res.status(404).json({ message: "Election not found." });
+//       }
+
+//       res.status(200).json({
+//           success: true,
+//           message: "Election updated successfully.",
+//           election: updatedElection
+//       });
+//   } catch (error) {
+//       res.status(500).json({
+//           success: false,
+//           message: "Error updating election.",
+//           error: error.message
+//       });
+//   }
+// };
 
 
 //get contract address by id
@@ -364,5 +364,62 @@ exports.getContractAddress=async (req, res) => {
   } catch (error) {
       console.error("Error fetching contract address:", error);
       res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+exports.getStartDate = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log("Received electionId:", id);
+
+    const election = await Election.findById(id);
+    if (!election) {
+      return res.status(404).json({ message: "Election not found." });
+    }
+
+    res.status(200).json({ startDate: election.startDate }); // 🎯 Send startDate only!
+  } catch (error) {
+    console.error("Error fetching start date:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+exports.getEndDate=async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log("Received electionId:", id);
+
+    const election = await Election.findById(id);
+    if (!election) {
+      return res.status(404).json({ message: "Election not found." });
+    }
+
+    res.status(200).json({ endDate: election.endDate }); // 🎯 Send startDate only!
+  } catch (error) {
+    console.error("Error fetching start date:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+exports.checkStarted = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log("Received electionId:", id);
+
+    const election = await Election.findById(id);
+    if (!election) {
+      return res.status(404).json({ message: "Election not found." });
+    }
+
+    if (!election.start) {
+      return res.status(400).json({ message: "Election has not started yet." });
+    }
+
+    res.status(200).json({ endDate: election.endDate });
+  } catch (error) {
+    console.error("Error checking start status:", error);
+    res.status(500).json({ message: "Internal server error." });
   }
 };

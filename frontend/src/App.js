@@ -18,6 +18,7 @@ import PastElection from "./Election/PastElection";
 import Approval from "./Election/Approval";
 import Voting from "./Voting";
 import Approved from "./User/Approved";
+import axios from "axios";
 
 
 // Helper function to check authentication
@@ -50,42 +51,58 @@ const getRole = () => {
   }
 };
 
-
-
-// Protected Route Component
 // const ProtectedRoute = ({ children, roles, redirectPath }) => {
-//   const auth = isAuthenticated();
-//   const role = getRole();
+//   const auth = isAuthenticated(); // Check if user is authenticated
+//   const role = getRole(); // Get the role of the user
 
 //   console.log("Authentication:", auth, "Role:", role, "Allowed roles:", roles); // Debugging
 
+//   // If user is not authenticated, redirect to login or a specified path
 //   if (!auth) {
-//     return <Navigate to={redirectPath || "/user-login"} />; // Default redirect to /login
+//     return <Navigate to={redirectPath} />;
 //   }
 
+//   // If user is authenticated but their role is not allowed, redirect to the redirectPath or home
 //   if (roles && !roles.includes(role)) {
-//     return <Navigate to="/" />; // Redirect to home if role is unauthorized
+//     return <Navigate to={redirectPath || "/"} />;
 //   }
 
+//   // If everything is fine, render the children components
 //   return children;
 // };
-const ProtectedRoute = ({ children, roles, redirectPath }) => {
-  const auth = isAuthenticated(); // Check if user is authenticated
-  const role = getRole(); // Get the role of the user
+const ProtectedRoute = ({ children, roles, redirectPath, requireApproval = false }) => {
+  const auth = isAuthenticated();
+  const role = getRole();
+  const [isApproved, setIsApproved] = React.useState(null);
+  const [loading, setLoading] = React.useState(requireApproval); // only load if approval needed
 
-  console.log("Authentication:", auth, "Role:", role, "Allowed roles:", roles); // Debugging
+  React.useEffect(() => {
+    const checkApproval = async () => {
+      if (!requireApproval) return;
 
-  // If user is not authenticated, redirect to login or a specified path
-  if (!auth) {
-    return <Navigate to={redirectPath} />;
-  }
+      try {
+        const token = localStorage.getItem("token");
+        const response = await axios.get("http://localhost:5000/api/auth/user-approve", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-  // If user is authenticated but their role is not allowed, redirect to the redirectPath or home
-  if (roles && !roles.includes(role)) {
-    return <Navigate to={redirectPath || "/"} />;
-  }
+        setIsApproved(response.data.approved);
+      } catch (error) {
+        console.error("Error checking approval status:", error);
+        setIsApproved(false);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // If everything is fine, render the children components
+    checkApproval();
+  }, [requireApproval]);
+
+  if (!auth) return <Navigate to={redirectPath} />;
+  if (roles && !roles.includes(role)) return <Navigate to={redirectPath || "/"} />;
+  if (requireApproval && loading) return <p>Checking approval status...</p>;
+  if (requireApproval && isApproved === false) return <Navigate to="/proceed-to-vote" />;
+
   return children;
 };
 
@@ -147,7 +164,7 @@ const App = () => {
   <Route
     path="/voting"
     element={
-      <ProtectedRoute roles={["user"]} redirectPath="/user-login">
+      <ProtectedRoute roles={["user"]} redirectPath="/user-login" requireApproval={true}>
         <Voting />
       </ProtectedRoute>
     }

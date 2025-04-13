@@ -383,6 +383,20 @@ exports.userStatus = async (req, res) => {
   }
 };
 
+exports.userApprove=async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findById(userId);
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    return res.json({ approved: user.approved }); // assuming user model has 'approved' field
+  } catch (err) {
+    console.error("Error fetching user approval status:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
 
 exports.getWalletAddress = async (req, res) => {
   try {
