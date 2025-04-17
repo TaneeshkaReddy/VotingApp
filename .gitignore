@@ -1,6 +1,0 @@
-# Ignore environment files
-frontend/.env
-backend/.env
-hardhat/.env
-
-node_modules

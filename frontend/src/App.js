@@ -18,16 +18,11 @@ import PastElection from "./Election/PastElection";
 import Approval from "./Election/Approval";
 import Voting from "./Voting";
 import Approved from "./User/Approved";
-<<<<<<< HEAD
 import NavBar from "./NavBar";
 import Notifications from "./Notifications";
 import axios from 'axios';
 // import './App.css'
-=======
-import axios from "axios";
 
-
->>>>>>> cdef97c0722c00e2a3a068832fd2fed5a53aa289
 // Helper function to check authentication
 const isAuthenticated = () => {
   const token = localStorage.getItem("token");
@@ -152,7 +147,6 @@ const App = () => {
 
         {/* Protected Routes */}
         <Route
-<<<<<<< HEAD
           path="/manage-election"
           element={
             <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
@@ -160,14 +154,7 @@ const App = () => {
             </ProtectedRoute>
           }
         />
-=======
-    path="/manage-election"
-    element={
-      <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
-        <ManageElection />
-      </ProtectedRoute>
-    }
-  />
+
         <Route
     path="/create-election"
     element={
@@ -210,7 +197,7 @@ const App = () => {
       </ProtectedRoute>
     }
   />
->>>>>>> cdef97c0722c00e2a3a068832fd2fed5a53aa289
+
 
         <Route
           path="/past-election"
