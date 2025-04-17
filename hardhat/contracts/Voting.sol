@@ -207,25 +207,25 @@ contract Voting {
         emit VotingEnded(winnerNames, highestVoteCount, block.timestamp);
     }
 
-    // function getWinners() external view onlyWhenVotingEnded returns (string[] memory) {
-    //     string[] memory winnerNames = new string[](leadingCandidates.length);
-    //     for (uint256 i = 0; i < leadingCandidates.length; i++) {
-    //         winnerNames[i] = candidates[leadingCandidates[i]].name;
-    //     }
-    //     return winnerNames;
-    // }
-    
     function getWinners() external view onlyWhenVotingEnded returns (string[] memory) {
-    if (highestVoteCount == 0) {
-        return new string[](0); // Return empty array if no votes were cast
+        string[] memory winnerNames = new string[](leadingCandidates.length);
+        for (uint256 i = 0; i < leadingCandidates.length; i++) {
+            winnerNames[i] = candidates[leadingCandidates[i]].name;
+        }
+        return winnerNames;
     }
     
-    string[] memory winnerNames = new string[](leadingCandidates.length);
-    for (uint256 i = 0; i < leadingCandidates.length; i++) {
-        winnerNames[i] = candidates[leadingCandidates[i]].name;
-    }
-    return winnerNames;
-}
+//     function getWinners() external view onlyWhenVotingEnded returns (string[] memory) {
+//     if (highestVoteCount == 0) {
+//         return new string[](0); // Return empty array if no votes were cast
+//     }
+    
+//     string[] memory winnerNames = new string[](leadingCandidates.length);
+//     for (uint256 i = 0; i < leadingCandidates.length; i++) {
+//         winnerNames[i] = candidates[leadingCandidates[i]].name;
+//     }
+//     return winnerNames;
+// }
 
 
     

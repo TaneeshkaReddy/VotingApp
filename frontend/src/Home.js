@@ -45,42 +45,42 @@ import { Link } from "react-router-dom";
 import "./Home.css";
 
 const Home = () => {
-  useEffect(() => {
-    const loadGoogleTranslate = () => {
-      if (!window.google || !window.google.translate) {
-        const script = document.createElement('script');
-        script.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-        script.async = true;
-        document.body.appendChild(script);
+  // useEffect(() => {
+  //   const loadGoogleTranslate = () => {
+  //     if (!window.google || !window.google.translate) {
+  //       const script = document.createElement('script');
+  //       script.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  //       script.async = true;
+  //       document.body.appendChild(script);
         
-        window.googleTranslateElementInit = () => {
-          new window.google.translate.TranslateElement(
-            {
-              pageLanguage: "en",
-              includedLanguages: "en,hi,ta,te,ml,bn,gu,mr,pa,kn,ur,fr,es,de,zh-CN,ja,ko,ru,it,tr,ar",
-              layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
-            },
-            "google_translate_element"
-          );
-        };
-      } else if (document.getElementById("google_translate_element")) {
-        new window.google.translate.TranslateElement(
-          {
-            pageLanguage: "en",
-            includedLanguages: "en,hi,ta,te,ml,bn,gu,mr,pa,kn,ur,fr,es,de,zh-CN,ja,ko,ru,it,tr,ar",
-            layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
-          },
-          "google_translate_element"
-        );
-      }
-    };
+  //       window.googleTranslateElementInit = () => {
+  //         new window.google.translate.TranslateElement(
+  //           {
+  //             pageLanguage: "en",
+  //             includedLanguages: "en,hi,ta,te,ml,bn,gu,mr,pa,kn,ur,fr,es,de,zh-CN,ja,ko,ru,it,tr,ar",
+  //             layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+  //           },
+  //           "google_translate_element"
+  //         );
+  //       };
+  //     } else if (document.getElementById("google_translate_element")) {
+  //       new window.google.translate.TranslateElement(
+  //         {
+  //           pageLanguage: "en",
+  //           includedLanguages: "en,hi,ta,te,ml,bn,gu,mr,pa,kn,ur,fr,es,de,zh-CN,ja,ko,ru,it,tr,ar",
+  //           layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+  //         },
+  //         "google_translate_element"
+  //       );
+  //     }
+  //   };
 
-    loadGoogleTranslate();
-  }, []);
+  //   loadGoogleTranslate();
+  // }, []);
 
   return (
     <div className="home-container">
-      <div className="google-translate-container" id="google_translate_element"></div>
+      {/* <div className="google-translate-container" id="google_translate_element"></div> */}
 
       <h1 className="home-title">Welcome to the Voting DApp</h1>
       <div className="home-buttons">

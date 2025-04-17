@@ -27,7 +27,7 @@
 //         alert("User not authenticated. Please log in.");
 //         return;
 //       }
-  
+
 //       // Convert candidates string into an array
 //       const formattedData = {
 //         ...electionData,
@@ -38,13 +38,13 @@
 //         startDate: new Date(electionData.startDate),
 //         endDate: new Date(electionData.endDate),
 //       };
-  
+
 //       // Check if candidates array is empty before sending
 //       if (formattedData.candidates.length === 0) {
 //         alert("Please enter at least one candidate.");
 //         return;
 //       }
-  
+
 //       const response = await axios.post(
 //         "http://localhost:5000/api/elections",
 //         formattedData,
@@ -54,7 +54,7 @@
 //           },
 //         }
 //       );
-  
+
 //       alert(response.data.message); // Success message
 //       navigate("/approval"); // Redirect to approval page
 //     } catch (error) {
@@ -62,7 +62,7 @@
 //       alert(error.response?.data?.message || "Error creating election.");
 //     }
 //   };
-  
+
 
 //   return (
 //     <div>
@@ -102,7 +102,7 @@
 //             required
 //           />
 //         </div>
-  
+
 //         <div>
 //           <label htmlFor="candidates">Candidates (comma-separated):</label>
 //           <input
@@ -115,7 +115,7 @@
 //             required
 //           />
 //         </div>
-  
+
 //         {/* Ongoing Status Selection */}
 //         <div>
 //           <label htmlFor="ongoing">Is the election ongoing?</label>
@@ -131,12 +131,12 @@
 //             <option value="false">False</option>
 //           </select>
 //         </div>
-  
+
 //         <button type="submit">Create Election</button>
 //       </form>
 //     </div>
 //   );
-  
+
 // };
 
 // export default CreateElection;
@@ -145,8 +145,12 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./CreateElection.css"; // Import the CSS file
+// import { useNotification } from "../NotificationContext";
+import {NotificationContext} from '../NotificationContext';
+import { useContext } from "react";
 
 const CreateElection = () => {
+  // const { addNotification } = useNotification();
   const [electionData, setElectionData] = useState({
     name: "",
     startDate: "",
@@ -155,6 +159,7 @@ const CreateElection = () => {
     ongoing: ""
   });
   const navigate = useNavigate();
+  const {addNotification} = useContext(NotificationContext);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -172,7 +177,7 @@ const CreateElection = () => {
         alert("User not authenticated. Please log in.");
         return;
       }
-  
+
       const formattedData = {
         ...electionData,
         candidates: electionData.candidates
@@ -182,12 +187,12 @@ const CreateElection = () => {
         startDate: new Date(electionData.startDate),
         endDate: new Date(electionData.endDate),
       };
-  
+
       if (formattedData.candidates.length === 0) {
         alert("Please enter at least one candidate.");
         return;
       }
-  
+
       const response = await axios.post(
         "http://localhost:5000/api/elections",
         formattedData,
@@ -197,9 +202,10 @@ const CreateElection = () => {
           },
         }
       );
-  
+
       alert(response.data.message);
       navigate("/approval");
+      addNotification(`Election "${electionData.name}" scheduled from ${electionData.startDate} to ${electionData.endDate}`);
     } catch (error) {
       console.error("Error creating election:", error.response?.data || error.message);
       alert(error.response?.data?.message || "Error creating election.");
@@ -222,7 +228,7 @@ const CreateElection = () => {
             required
           />
         </div>
-        
+
         <div className="form-group">
           <label htmlFor="startDate">Start Date and Time:</label>
           <input
@@ -234,7 +240,7 @@ const CreateElection = () => {
             required
           />
         </div>
-        
+
         <div className="form-group">
           <label htmlFor="endDate">End Date and Time:</label>
           <input
@@ -246,7 +252,7 @@ const CreateElection = () => {
             required
           />
         </div>
-        
+
         <div className="form-group">
           <label htmlFor="candidates">Candidates (comma-separated):</label>
           <input
@@ -259,7 +265,7 @@ const CreateElection = () => {
             required
           />
         </div>
-        
+
         {/* <div className="form-group">
           <label htmlFor="ongoing">Is the election ongoing?</label>
           <select
@@ -274,7 +280,7 @@ const CreateElection = () => {
             <option value="false">No</option>
           </select>
         </div> */}
-        
+
         <button className="create-button" type="submit">
           Create Election
         </button>

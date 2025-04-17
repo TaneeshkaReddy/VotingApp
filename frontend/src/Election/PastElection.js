@@ -348,6 +348,19 @@ const PastElection = () => {
             
                 // Fetch contract address AFTER updating the state
                 await fetchContractAddress(electionId);
+                const nameOfElection = elections.filter((election) =>{
+                    if(electionId === election._id)
+                        return election.name
+                });
+                const electionWillEnd = elections.filter((election) =>{
+                    if(electionId === election._id)
+                        return election.endDate
+                });
+                await axios.post("http://localhost:5000/api/elections/notify-voters", {
+                    subject: "Election Started",
+                    message: `Voting for the election ${nameOfElection} has officially started. Please cast your vote now.
+                    Election will end at ${electionWillEnd}`,
+                });
             }
             
             else {
@@ -360,6 +373,27 @@ const PastElection = () => {
 
    const handleEndElection = async (electionId) => {
         try {
+            try {
+                await axios.get(`http://localhost:5000/api/elections/${electionId}/check-started`);
+              } catch (error) {
+                if (error.response && error.response.status === 400) {
+                  alert("Election has not started yet!");
+                  return;
+                } else {
+                  console.error("Error checking if election started:", error.message);
+                  return;
+                }
+              }
+            const { endDate } = (await axios.get(`http://localhost:5000/api/elections/${electionId}/get-end-date`)).data;
+            const endDateObj = new Date(endDate);
+            const now = new Date();
+            
+            if (now < endDateObj) {
+              alert(`Too early to end! Election ends at: ${endDateObj.toLocaleString()}`);
+              return;
+            }
+
+
             // Step 1: Interact with the Smart Contract to End Voting
             if (!window.ethereum) {
                 console.error("Ethereum provider not found. Please install MetaMask.");
@@ -482,6 +516,14 @@ const PastElection = () => {
             }
     
             console.log("Election ended successfully in the database.");
+            const nameOfElection = elections.filter((election) =>{
+                if(electionId === election._id)
+                    return election.name
+            });
+            await axios.post("http://localhost:5000/api/elections/notify-voters", {
+                subject: "Election Ended",
+                message: `Voting for the election ${nameOfElection} has ended. Thank you for participating.`,
+              });
         } catch (error) {
             console.error("Error ending election:", error.response ? error.response.data : error.message);
         }

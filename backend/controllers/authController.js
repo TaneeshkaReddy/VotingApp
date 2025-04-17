@@ -229,7 +229,7 @@ exports.candidateStatus = async (req, res) => {
 
 exports.userRegister = async (req, res) => {
   try {
-    const { name, email, walletAddress, faceImage } = req.body;
+    const { name, email, walletAddress, faceImage,faceEmbedding } = req.body;
 
     // Validate required fields
     if (!name || !email || !walletAddress || !faceImage) {
@@ -260,7 +260,8 @@ exports.userRegister = async (req, res) => {
       name,
       email,
       walletAddress,
-      faceImagePublicId: uploadedImage.public_id, // Store Cloudinary image URL
+      faceImagePublicId: uploadedImage.public_id, 
+      faceEmbedding// Store Cloudinary image URL
     });
 
     await newUser.save();
@@ -380,6 +381,20 @@ exports.userStatus = async (req, res) => {
   } catch (error) {
     console.error("Error in userStatus:", error.message, error.stack);
     res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+exports.userApprove=async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findById(userId);
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    return res.json({ approved: user.approved }); // assuming user model has 'approved' field
+  } catch (err) {
+    console.error("Error fetching user approval status:", err);
+    return res.status(500).json({ message: "Server error" });
   }
 };
 

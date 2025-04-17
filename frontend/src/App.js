@@ -18,8 +18,10 @@ import PastElection from "./Election/PastElection";
 import Approval from "./Election/Approval";
 import Voting from "./Voting";
 import Approved from "./User/Approved";
-
-
+import NavBar from "./NavBar";
+import Notifications from "./Notifications";
+import axios from 'axios';
+// import './App.css'
 // Helper function to check authentication
 const isAuthenticated = () => {
   const token = localStorage.getItem("token");
@@ -69,23 +71,39 @@ const getRole = () => {
 
 //   return children;
 // };
-const ProtectedRoute = ({ children, roles, redirectPath }) => {
-  const auth = isAuthenticated(); // Check if user is authenticated
-  const role = getRole(); // Get the role of the user
+const ProtectedRoute = ({ children, roles, redirectPath, requireApproval = false }) => {
+  const auth = isAuthenticated();
+  const role = getRole();
+  const [isApproved, setIsApproved] = React.useState(null);
+  const [loading, setLoading] = React.useState(requireApproval); // only load if approval needed
 
-  console.log("Authentication:", auth, "Role:", role, "Allowed roles:", roles); // Debugging
+  React.useEffect(() => {
+    const checkApproval = async () => {
+      if (!requireApproval) return;
 
-  // If user is not authenticated, redirect to login or a specified path
-  if (!auth) {
-    return <Navigate to={redirectPath} />;
-  }
+      try {
+        const token = localStorage.getItem("token");
+        const response = await axios.get("http://localhost:5000/api/auth/user-approve", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-  // If user is authenticated but their role is not allowed, redirect to the redirectPath or home
-  if (roles && !roles.includes(role)) {
-    return <Navigate to={redirectPath || "/"} />;
-  }
+        setIsApproved(response.data.approved);
+      } catch (error) {
+        console.error("Error checking approval status:", error);
+        setIsApproved(false);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // If everything is fine, render the children components
+    checkApproval();
+  }, [requireApproval]);
+
+  if (!auth) return <Navigate to={redirectPath} />;
+  if (roles && !roles.includes(role)) return <Navigate to={redirectPath || "/"} />;
+  if (requireApproval && loading) return <p>Checking approval status...</p>;
+  if (requireApproval && isApproved === false) return <Navigate to="/proceed-to-vote" />;
+
   return children;
 };
 
@@ -94,8 +112,24 @@ const ProtectedRoute = ({ children, roles, redirectPath }) => {
 const App = () => {
   return (
     <Router>
+      <NavBar />
+      {/* <NotificationProvider> */}
+        <Routes>
+          <Route
+            path="/create-election"
+            element={
+              <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
+                <CreateElection />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/notifications" element={<Notifications />} />
+        </Routes>
+      {/* </NotificationProvider> */}
+
       <Routes>
         {/* Public Routes */}
+
         <Route path="/" element={<Home />} />
         <Route path="/results" element={<Results />} />
         <Route path="/user-login" element={<UserLogin />} />
@@ -108,68 +142,61 @@ const App = () => {
         <Route path="/candidate-register" element={<CandidateRegister />} />
         <Route path="/candidate-login" element={<CandidateLogin />} />
         {/* <Route path="/candidate-status" element={<CandidateStatus />} /> */}
-        
+
 
         {/* Protected Routes */}
         <Route
-    path="/manage-election"
-    element={
-      <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
-        <ManageElection />
-      </ProtectedRoute>
-    }
-  />
-        <Route
-    path="/create-election"
-    element={
-      <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
-        <CreateElection />
-      </ProtectedRoute>
-    }
-  />
-        <Route
-    path="/past-election"
-    element={
-      <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
-        <PastElection />
-      </ProtectedRoute>
-    }
-  />
-        <Route
-    path="/approval"
-    element={
-      <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
-        <Approval />
-      </ProtectedRoute>
-    }
-  />
-        {/* User Routes */}
-  <Route
-    path="/voting"
-    element={
-      <ProtectedRoute roles={["user"]} redirectPath="/user-login">
-        <Voting />
-      </ProtectedRoute>
-    }
-  />
-  
-  <Route
-    path="/proceed-to-vote"
-    element={
-      <ProtectedRoute roles={["user"]} redirectPath="/user-login">
-        <Approved />
-      </ProtectedRoute>
-    }
-  />
+          path="/manage-election"
+          element={
+            <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
+              <ManageElection />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-    path="/candidate-status"
-    element={
-      <ProtectedRoute roles={["candidate"]} redirectPath="/candidate-login">
-        <CandidateStatus />
-      </ProtectedRoute>
-    }
-  />
+        <Route
+          path="/past-election"
+          element={
+            <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
+              <PastElection />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/approval"
+          element={
+            <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
+              <Approval />
+            </ProtectedRoute>
+          }
+        />
+        {/* User Routes */}
+        <Route
+          path="/voting"
+          element={
+            <ProtectedRoute roles={["user"]} redirectPath="/user-login">
+              <Voting />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/proceed-to-vote"
+          element={
+            <ProtectedRoute roles={["user"]} redirectPath="/user-login">
+              <Approved />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/candidate-status"
+          element={
+            <ProtectedRoute roles={["candidate"]} redirectPath="/candidate-login">
+              <CandidateStatus />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </Router>
   );

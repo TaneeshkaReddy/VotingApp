@@ -91,8 +91,7 @@
   }
 }
 
-
-/* Add this to your Home.css */
+/*
 .google-translate-container {
   position: absolute;
   top: 20px;
@@ -100,7 +99,6 @@
   z-index: 1000;
 }
 
-/* Style the Google Translate dropdown */
 .goog-te-combo {
   padding: 8px 12px;
   border-radius: 6px;
@@ -124,7 +122,6 @@
   box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.25);
 }
 
-/* Hide the Google branding */
 .goog-logo-link {
   display: none !important;
 }
@@ -133,7 +130,6 @@
   color: transparent !important;
 }
 
-/* Style the dropdown options */
 .goog-te-menu-value span {
   color: #495057 !important;
 }
@@ -156,6 +152,6 @@
 .goog-te-menu2-item:hover div {
   background-color: #f8f9fa !important;
   color: #2c3e50 !important;
-}
+} */
 
 

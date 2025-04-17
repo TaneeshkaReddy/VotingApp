@@ -1,167 +1,3 @@
-# from flask import Flask, request, jsonify
-# from deepface import DeepFace
-# import cv2
-# import numpy as np
-# import base64
-# import tempfile
-# import os
-
-# app = Flask(__name__)
-
-# @app.route("/compare-faces", methods=["POST"])
-# def compare_faces():
-#     try:
-#         data = request.json
-#         image1_base64 = data["image1"]
-#         image2_base64 = data["image2"]
-
-#         def base64_to_image(base64_str):
-#             try:
-#                 if "base64," in base64_str:
-#                     base64_str = base64_str.split("base64,")[1]
-#                 padding = len(base64_str) % 4
-#                 if padding > 0:
-#                     base64_str += "=" * (4 - padding)
-#                 image_data = base64.b64decode(base64_str)
-#                 np_array = np.frombuffer(image_data, np.uint8)
-#                 image = cv2.imdecode(np_array, cv2.IMREAD_COLOR)
-#                 if image is None:
-#                     raise ValueError("Decoded image is empty or invalid.")
-#                 return image
-#             except Exception as e:
-#                 raise ValueError(f"Invalid Base64 image: {e}")
-
-#         image1 = base64_to_image(image1_base64)
-#         image2 = base64_to_image(image2_base64)
-
-#         # Resize images to (224, 224)
-#         target_size = (224, 224)
-#         image1_resized = cv2.resize(image1, target_size)
-#         image2_resized = cv2.resize(image2, target_size)
-
-#         # Convert BGR to RGB for DeepFace
-#         image1_resized = cv2.cvtColor(image1_resized, cv2.COLOR_BGR2RGB)
-#         image2_resized = cv2.cvtColor(image2_resized, cv2.COLOR_BGR2RGB)
-
-#         # Save images to temporary files
-#         temp1 = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
-#         temp2 = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
-        
-#         try:
-#             cv2.imwrite(temp1.name, image1_resized)
-#             cv2.imwrite(temp2.name, image2_resized)
-
-#             # Pass file paths to DeepFace
-#             result = DeepFace.verify(temp1.name, temp2.name, model_name="VGG-Face")
-        
-#         finally:
-#             # Ensure temp files are deleted after processing
-#             temp1.close()
-#             temp2.close()
-#             os.remove(temp1.name)
-#             os.remove(temp2.name)
-
-#         return jsonify({"verified": result["verified"]})
-    
-#     except Exception as e:
-#         return jsonify({"error": str(e)}), 500
-
-# if __name__ == "__main__":
-#     app.run(host="0.0.0.0", port=5001)
-
-
-
-# from flask import Flask, request, jsonify
-# from deepface import DeepFace
-# import cv2
-# import numpy as np
-# import base64
-# import tempfile
-# import os
-# import requests
-# from io import BytesIO
-# from PIL import Image
-
-# app = Flask(__name__)
-
-# def url_to_image(url):
-#     try:
-#         response = requests.get(url)
-#         response.raise_for_status()
-#         img = Image.open(BytesIO(response.content))
-#         return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
-#     except Exception as e:
-#         raise ValueError(f"Failed to fetch image from URL: {str(e)}")
-
-# def base64_to_image(base64_str):
-#     try:
-#         if "base64," in base64_str:
-#             base64_str = base64_str.split("base64,")[1]
-        
-#         padding = len(base64_str) % 4
-#         if padding > 0:
-#             base64_str += "=" * (4 - padding)
-        
-#         image_data = base64.b64decode(base64_str)
-#         np_array = np.frombuffer(image_data, np.uint8)
-#         image = cv2.imdecode(np_array, cv2.IMREAD_COLOR)
-        
-#         if image is None:
-#             raise ValueError("Failed to decode image - empty or invalid data")
-        
-#         return image
-#     except Exception as e:
-#         raise ValueError(f"Image processing error: {str(e)}")
-
-# @app.route("/verify-face", methods=["POST"])
-# def verify_face():
-#     try:
-#         data = request.json
-#         if not data or "new_img" not in data or "old_img" not in data:
-#             return jsonify({"error": "Both new_img and old_img are required"}), 400
-        
-#         # Process new image (base64)
-#         new_image = base64_to_image(data["new_img"])
-        
-#         # Process old image (URL)
-#         if data["old_img"].startswith(('http://', 'https://')):
-#             old_image = url_to_image(data["old_img"])
-#         else:
-#             old_image = base64_to_image(data["old_img"])
-        
-#         # Resize and convert color space
-#         target_size = (224, 224)
-#         new_image = cv2.resize(new_image, target_size)
-#         old_image = cv2.resize(old_image, target_size)
-#         new_image = cv2.cvtColor(new_image, cv2.COLOR_BGR2RGB)
-#         old_image = cv2.cvtColor(old_image, cv2.COLOR_BGR2RGB)
-        
-#         # Compare faces
-#         result = DeepFace.verify(
-#             img1_path=old_image,
-#             img2_path=new_image,
-#             model_name="VGG-Face",
-#             detector_backend="retinaface",
-#             distance_metric="cosine",
-#             enforce_detection=True,
-#             align=True
-#         )
-        
-#         return jsonify({
-#             "verified": result["verified"],
-#             "confidence": float(1 - result["distance"]),
-#             "message": "Faces match" if result["verified"] else "Faces do not match"
-#         })
-        
-#     except ValueError as ve:
-#         return jsonify({"error": str(ve)}), 400
-#     except Exception as e:
-#         return jsonify({"error": f"Face verification failed: {str(e)}"}), 500
-
-# if __name__ == "__main__":
-#     app.run(host="0.0.0.0", port=5001, debug=True)
-
-
 import time
 from flask import Flask, request, jsonify
 from deepface import DeepFace
@@ -175,6 +11,12 @@ from PIL import Image
 import io
 import base64
 import requests
+from flask_cors import CORS
+import cv2
+import numpy as np
+import mediapipe as mp
+import tempfile
+from io import BytesIO
 
 # Load environment variables
 load_dotenv()
@@ -184,6 +26,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
+CORS(app, origins=["http://localhost:3000"])
 
 # Configure Cloudinary
 cloudinary.config(
@@ -193,6 +36,7 @@ cloudinary.config(
     secure=True
 )
 
+# Image resizer
 def resize_image_base64(image_base64):
     img_data = base64.b64decode(image_base64.split(',')[1])
     img = Image.open(io.BytesIO(img_data)).convert("RGB")
@@ -202,100 +46,224 @@ def resize_image_base64(image_base64):
     encoded_img = base64.b64encode(buffer.getvalue()).decode("utf-8")
     return f"data:image/jpeg;base64,{encoded_img}"
 
-# @app.route('/compare-faces', methods=['POST'])
-# def compare_faces():
-#     try:
-#         data = request.json
-        
-#         # Validate input
-#         if not data or 'image1' not in data or 'image2' not in data:
-#             logger.error("Missing required parameters")
-#             return jsonify({
-#                 "error": "Both image1 (URL) and image2 (base64) are required",
-#                 "success": False
-#             }), 400
+# Blurry detection using Laplacian variance
+def is_image_blurry(image_base64, threshold=100):
+    try:
+        img_data = base64.b64decode(image_base64.split(',')[1])
+        np_img = np.frombuffer(img_data, np.uint8)
+        image = cv2.imdecode(np_img, cv2.IMREAD_COLOR)
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        variance = cv2.Laplacian(gray, cv2.CV_64F).var()
+        return variance < threshold
+    except Exception as e:
+        logger.error(f"Blurry check failed: {str(e)}")
+        return True
 
-#         start_time = time.time()
-#         image2_resized = resize_image_base64(data['image2'])
+# Basic liveness check using facial landmarks
+def is_liveness_passed(image_base64):
+    try:
+        img_data = base64.b64decode(image_base64.split(',')[1])
+        np_img = np.frombuffer(img_data, np.uint8)
+        image = cv2.imdecode(np_img, cv2.IMREAD_COLOR)
 
-#         # Verify faces using DeepFace
-#         result = DeepFace.verify(
-#             img1_path=data['image1'],
-#             img2_path=image2_resized,
-#             model_name="Facenet",
-#             detector_backend="opencv",
-#             enforce_detection=True,
-#             align=True
-#         )
+        mp_face_mesh = mp.solutions.face_mesh
+        with mp_face_mesh.FaceMesh(static_image_mode=True, max_num_faces=1) as face_mesh:
+            rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+            results = face_mesh.process(rgb)
 
-#         processing_time = time.time() - start_time
-#         print(f"Face verification took {processing_time:.2f} seconds")
+            if not results.multi_face_landmarks:
+                return False
 
-#         confidence = 1 - result['distance']
-#         verified = result.get("verified", False)
+            face_landmarks = results.multi_face_landmarks[0]
+            landmarks = [(int(pt.x * image.shape[1]), int(pt.y * image.shape[0])) for pt in face_landmarks.landmark]
 
-#         logger.info(f"Face verification result: {verified}, Confidence: {confidence:.2f}")
+            # Blink check using basic eye aspect ratio (can be refined)
+            def eye_aspect_ratio(eye_indices):
+                p1 = landmarks[eye_indices[1]]
+                p2 = landmarks[eye_indices[2]]
+                return abs(p1[1] - p2[1])
 
-#         if not verified:
-#             return jsonify({
-#                 "verified": False,
-#                 "message": "Faces do not match. Please try again.",
-#                 "confidence": float(confidence),
-#                 "threshold": float(result['threshold']),
-#                 "model": "Facenet",
-#                 "success": True
-#             })
+            left_eye = [33, 160, 158]
+            right_eye = [362, 385, 387]
+            left_ear = eye_aspect_ratio(left_eye)
+            right_ear = eye_aspect_ratio(right_eye)
 
-#         return jsonify({
-#             "verified": True,
-#             "message": "Faces matched successfully!",
-#             "confidence": float(confidence),
-#             "threshold": float(result['threshold']),
-#             "model": "Facenet",
-#             "success": True
-#         })
+            if left_ear > 5 and right_ear > 5:
+                return False  # Eyes not blinking
 
-#     except ValueError as ve:
-#         logger.error(f"Validation error: {str(ve)}")
-#         return jsonify({
-#             "error": f"Validation error: {str(ve)}",
-#             "success": False
-#         }), 400
+            # Basic head turn: difference in x-coordinates of cheeks
+            left_cheek_x = landmarks[234][0]
+            right_cheek_x = landmarks[454][0]
+            nose_x = landmarks[1][0]
+
+            if abs(nose_x - left_cheek_x) < 30 and abs(nose_x - right_cheek_x) < 30:
+                return False  # Not turning head enough
+
+            return True
+
+    except Exception as e:
+        logger.error(f"Liveness check failed: {str(e)}")
+        return False
+    
+
+@app.route('/check-face-duplicate', methods=['POST'])
+def check_face_duplicate():
+    try:
+        data = request.json
+        if 'image' not in data:
+            return jsonify({"exists": False, "message": "Image not provided"}), 400
+
+        image_base64 = data['image']
+        image_resized = resize_image_base64(image_base64)
+
+        # Get embedding
+        embedding_obj = DeepFace.represent(img_path=image_resized, model_name='Facenet')[0]
+        embedding = embedding_obj['embedding']
+
+        # Send to Node.js to check if similar embedding exists
+        node_response = requests.post("http://localhost:5000/api/face/check-face", json={
+            "embedding": embedding
+        })
+
+        result = node_response.json()
+        if result.get("exists", False):
+            return jsonify({
+                "exists": True,
+                "message": result.get("message", "Face already registered"),
+            })
+        else:
+            return jsonify({
+                "exists": False,
+                "embedding": embedding,  # ⬅️ Return this only when it's unique
+                "message": "Unique face. Proceed with registration.",
+            })
+
+    except Exception as e:
+        logger.error(f"Face duplication check failed: {str(e)}")
+        return jsonify({"exists": False, "message": "Error during face verification"}), 500
 
 
-#     except Exception as e:
-#         logger.error(f"Face verification failed: {str(e)}")
-#         return jsonify({
-#             "error": "Face verification failed. Please ensure both images are clear and have visible faces.",
-#             "technicalDetails": str(e),
-#             "success": False
-#         }), 500
+
+
+
 @app.route('/compare-faces', methods=['POST'])
 def compare_faces():
     try:
         data = request.json
 
-        # Validate input
+        # Detect-only mode for registration (check for one clear face)
+        if data.get('detectOnly') and 'image' in data and 'prompt' in data:
+            try:
+                image_resized = resize_image_base64(data['image'])
+
+                # Check for multiple faces
+                faces = DeepFace.extract_faces(img_path=image_resized, enforce_detection=False)
+                if len(faces) == 0:
+                    return jsonify({
+                        "faceDetected": False,
+                        "message": "No face detected. Please retake the image.",
+                        "success": True
+                    })
+                elif len(faces) > 1:
+                    return jsonify({
+                        "faceDetected": False,
+                        "message": "Multiple faces detected. Please ensure only your face is visible.",
+                        "success": True
+                    })
+
+                if is_image_blurry(image_resized):
+                    return jsonify({
+                        "faceDetected": False,
+                        "message": "Image is too blurry. Please retake a clear image.",
+                        "success": True
+                    })
+
+                if not is_liveness_passed(image_resized):
+                    return jsonify({
+                        "faceDetected": False,
+                        "message": "Liveness check failed. Please blink and turn your head.",
+                        "success": True
+                    })
+
+                DeepFace.analyze(img_path=image_resized, actions=['age'], enforce_detection=True)
+                return jsonify({
+                    "faceDetected": True,
+                    "message": "Face and liveness verified successfully.",
+                    "success": True
+                })
+            except Exception as e:
+                logger.warning(f"Face detection failed: {str(e)}")
+                return jsonify({
+                    "faceDetected": False,
+                    "message": "Error during face analysis. Please retake the image.",
+                    "success": True
+                })
+
+        # Validation for face comparison
         if not data or 'image1' not in data or 'image2' not in data:
             logger.error("Missing required parameters")
             return jsonify({
                 "error": "Both image1 (URL) and image2 (base64) are required",
                 "success": False
             }), 400
-
-        start_time = time.time()
-
-        # Resize second image from base64
+        
+        # Step 1: Download image1 (Cloudinary URL)
         try:
-            image2_resized = resize_image_base64(data['image2'])
+            cloudinary_response = requests.get(data['image1'], timeout=10)
+            cloudinary_response.raise_for_status()
         except Exception as e:
-            logger.error(f"Invalid base64 image: {str(e)}")
+            logger.error(f"Failed to download image1 from Cloudinary: {str(e)}")
             return jsonify({
-                "error": "The second image could not be processed. Please provide a valid image.",
+                "error": "Failed to fetch registered face image.",
+                "technicalDetails": str(e),
                 "success": False
             }), 400
 
-        # Try DeepFace verification
+        try:
+            img1_pil = Image.open(BytesIO(cloudinary_response.content)).convert("RGB")
+            img1_array = np.array(img1_pil)
+
+            # Confirm face is present in the registered image
+            img1_faces = DeepFace.extract_faces(img_path=img1_array, enforce_detection=False)
+            print(f"Detected faces in img1: {len(img1_faces)}")
+            if len(img1_faces) == 0:
+                logger.error("No face found in registered image (img1)")
+            return jsonify({
+                "error": "No face detected in the registered image. Please re-register with a clearer face.",
+                "success": False
+            }), 400
+        except Exception as e:
+            logger.error(f"Failed to process image1: {str(e)}")
+            return jsonify({
+                "error": "Could not process the registered face image.",
+                "technicalDetails": str(e),
+                "success": False
+            }), 400
+
+
+        start_time = time.time()
+
+        image2_resized = resize_image_base64(data['image2'])
+
+        # Multiple face check
+        faces = DeepFace.extract_faces(img_path=image2_resized, enforce_detection=False)
+        if len(faces) == 0:
+            return jsonify({
+                "error": "No face detected in the image. Please try again with a clear photo.",
+                "success": False
+            }), 400
+        elif len(faces) > 1:
+            return jsonify({
+                "error": "Multiple faces detected in the image. Please capture a photo with only your face.",
+                "success": False
+            }), 400
+
+        if is_image_blurry(image2_resized):
+            return jsonify({
+                "error": "The captured image is too blurry. Please try again with a clearer image.",
+                "success": False
+            }), 400
+
         try:
             result = DeepFace.verify(
                 img1_path=data['image1'],
@@ -319,7 +287,6 @@ def compare_faces():
                 "success": False
             }), 500
 
-        # Compute confidence and result
         processing_time = time.time() - start_time
         print(f"Face verification took {processing_time:.2f} seconds")
 
@@ -355,14 +322,12 @@ def compare_faces():
             "success": False
         }), 500
 
-
 if __name__ == '__main__':
-    # Validate Cloudinary configuration
     required_env_vars = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
     missing_vars = [var for var in required_env_vars if not os.getenv(var)]
     
     if missing_vars:
         logger.error(f"Missing required environment variables: {', '.join(missing_vars)}")
         exit(1)
-    
+
     app.run(host='0.0.0.0', port=5001, debug=os.getenv('FLASK_DEBUG', 'false').lower() == 'true')
