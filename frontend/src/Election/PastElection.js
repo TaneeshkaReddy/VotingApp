@@ -320,6 +320,14 @@ const PastElection = () => {
 
     const handleStartElection = async (electionId) => {
         try {
+            const { startDate } = (await axios.get(`http://localhost:5000/api/elections/${electionId}/get-start-date`)).data;
+            const startDateObj = new Date(startDate);
+            const now = new Date();
+            
+            if (now < startDateObj) {
+              alert(`Too early to start! Election begins at: ${startDateObj.toLocaleString()}`);
+              return;
+            }
             const response = await axios.put(`http://localhost:5000/api/elections/${electionId}/start-election`, {
                 start: true  // Update the start field
             });
@@ -461,13 +469,12 @@ const PastElection = () => {
                 winnerNames = await votingContract.getWinners();
                   
                 if (!winnerNames || winnerNames.length === 0) {
-                console.warn("No winner(s) found on the blockchain.");
-                setTheWinners([]);
+                console.warn("No winner(s) found on the blockchain.Proceeding to put null");
+                
                 }
-                else{
                 setTheWinners(winnerNames);
                 console.log("Winner fetched from blockchain:", winnerNames);
-                }
+                
             }catch (error) {
                 console.error("Error fetching winner from blockchain:", error);
                 return;
@@ -477,7 +484,7 @@ const PastElection = () => {
             var updateResponse;
             try {
                 updateResponse = await axios.put(`http://localhost:5000/api/elections/${electionId}/add-winner`, {
-                    winner: thewinners,
+                    winner: winnerNames,
                     ongoing: false
                 });
     
