@@ -9,7 +9,7 @@
 //     const [endButton, setEndButton] = useState(true);
 //     const [thewinners, setTheWinners] = useState([]);
 //     const [contractAddress, setContractAddress] = useState(""); // Store contract address dynamically
-  
+
 //     useEffect(() => {
 //         const fetchData = async () => {
 //             const electionlist = await axios.get("http://localhost:5000/api/elections/electionlist");
@@ -25,12 +25,12 @@
 //         }
 //         try {
 //             const response = await axios.get(`http://localhost:5000/api/elections/${electionId}/get-contract-address`);
-            
+
 //             if (response.status !== 200 || !response.data.contractAddress) {
 //                 console.error("Failed to fetch contract address.");
 //                 return null;
 //             }
-    
+
 //             console.log("Fetched Contract Address:", response.data.contractAddress);
 //             setContractAddress(response.data.contractAddress); // Update state
 //             return response.data.contractAddress; // Return contract address for immediate use
@@ -39,7 +39,7 @@
 //             return null;
 //         }
 //     };
-    
+
 
 //     const handleStartElection = async (electionId) => {
 //         try {
@@ -69,43 +69,43 @@
 //                 console.error("Ethereum provider not found. Please install MetaMask.");
 //                 return;
 //             }
-    
+
 //             await window.ethereum.request({ method: 'eth_requestAccounts' });
-    
+
 //             // Initialize provider & signer
 //             const provider = new ethers.providers.Web3Provider(window.ethereum);
 //             const signer = provider.getSigner();
-    
+
 //             // Ensure contract address is fetched
-           
-                
+
+
 //                 const fetchedAddress = await fetchContractAddress(electionId);
-                
+
 //                  if (!fetchedAddress) {
 //                         console.error("Failed to fetch contract address.");
 //                         return;
 //                   } 
-    
+
 //                  console.log(`Fetched address:${fetchedAddress}`);
 //                  setContractAddress(fetchedAddress)
 //                  console.log(`Contract address:${contractAddress}`);
-            
-    
+
+
 //             // Ensure contract address and ABI are defined
 //             if (!fetchedAddress) {
 //                 console.error("Smart contract configuration is missing.");
 //                 return;
 //             }
-    
+
 //             // Initialize contract with signer
 //             const votingContract = new ethers.Contract(fetchedAddress, VotingContractABI.abi, signer);
-    
+
 //             // ✅ Step 2.1: Ensure only the admin can end the election
 //             let adminAddress, userAddress;
 //             try {
 //                 adminAddress = await votingContract.admin();
 //                 userAddress = await signer.getAddress();
-    
+
 //                 if (userAddress.toLowerCase() !== adminAddress.toLowerCase()) {
 //                     console.error("Only the admin can end the election.");
 //                     return; // Stop execution if not admin
@@ -114,7 +114,7 @@
 //                 console.error("Failed to verify admin:", error);
 //                 return;
 //             }
-    
+
 //             // Step 3: End Voting on the Blockchain
 //             try {
 //                 const tx = await votingContract.endVoting();
@@ -124,12 +124,12 @@
 //                 console.error("Failed to end voting on the blockchain:", error);
 //                 return;
 //             }
-    
+
 //             // Step 4: Fetch the Winner from the Smart Contract
 //             var winnerNames;
 //             try {
 //                 winnerNames = await votingContract.getWinners();
-                  
+
 //                 if (!winnerNames || winnerNames.length === 0) {
 //                 console.warn("No winner(s) found on the blockchain.");
 //                 return;
@@ -141,7 +141,7 @@
 //                 console.error("Error fetching winner from blockchain:", error);
 //                 return;
 //             }
-    
+
 //             // Step 5: Update the Election Document in MongoDB
 //             var updateResponse;
 //             try {
@@ -149,10 +149,10 @@
 //                     winner: winnerNames,
 //                     ongoing: false
 //                 });
-    
+
 //                 if (updateResponse.status === 200) {
 //                     console.log("Election updated with winner in the database.");
-    
+
 //                     // Step 6: Update Local State
 //                     setElections((prevElections) =>
 //                         prevElections.map((election) =>
@@ -167,30 +167,30 @@
 //             } catch (error) {
 //                 console.error("Error updating election in the database:", error.response ? error.response.data : error.message);
 //             }
-    
+
 //             // ✅ Step 7: End Election in the Backend (MongoDB)
 //             console.log("Election ID received:", electionId);
 //             if (!electionId) {
 //                 console.error("Election ID is undefined. Aborting function.");
 //                 return;
 //             }
-    
+
 //             const response = await axios.put(`http://localhost:5000/api/elections/${electionId}/end-election`, {
 //                 end: true  // Mark the election as ended in the database
 //             });
-    
+
 //             if (response.status !== 200) {
 //                 console.error("Failed to end the election in the database.");
 //                 return;
 //             }
-    
+
 //             console.log("Election ended successfully in the database.");
 //         } catch (error) {
 //             console.error("Error ending election:", error.response ? error.response.data : error.message);
 //         }
 //     };
-    
-    
+
+
 
 
 
@@ -281,12 +281,12 @@ import VotingContractABI from "../artifacts/Voting.json";
 import "./PastElection.css"; // Import the CSS file
 
 const PastElection = () => {
-      const [elections, setElections] = useState([]);
+    const [elections, setElections] = useState([]);
     const [startButton, setStartButton] = useState(false);
     const [endButton, setEndButton] = useState(true);
     const [thewinners, setTheWinners] = useState([]);
     const [contractAddress, setContractAddress] = useState(""); // Store contract address dynamically
-  
+
     useEffect(() => {
         const fetchData = async () => {
             const electionlist = await axios.get("http://localhost:5000/api/elections/electionlist");
@@ -302,12 +302,12 @@ const PastElection = () => {
         }
         try {
             const response = await axios.get(`http://localhost:5000/api/elections/${electionId}/get-contract-address`);
-            
+
             if (response.status !== 200 || !response.data.contractAddress) {
                 console.error("Failed to fetch contract address.");
                 return null;
             }
-    
+
             console.log("Fetched Contract Address:", response.data.contractAddress);
             setContractAddress(response.data.contractAddress); // Update state
             return response.data.contractAddress; // Return contract address for immediate use
@@ -316,17 +316,17 @@ const PastElection = () => {
             return null;
         }
     };
-    
+
 
     const handleStartElection = async (electionId) => {
         try {
             const { startDate } = (await axios.get(`http://localhost:5000/api/elections/${electionId}/get-start-date`)).data;
             const startDateObj = new Date(startDate);
             const now = new Date();
-            
+
             if (now < startDateObj) {
-              alert(`Too early to start! Election begins at: ${startDateObj.toLocaleString()}`);
-              return;
+                alert(`Too early to start! Election begins at: ${startDateObj.toLocaleString()}`);
+                return;
             }
             const response = await axios.put(`http://localhost:5000/api/elections/${electionId}/start-election`, {
                 start: true  // Update the start field
@@ -344,7 +344,7 @@ const PastElection = () => {
                 setStartButton(true);  // Optional if you want to track globally
                 setEndButton(false);
                 console.log("Election started successfully.");
-            
+
                 // Update the local state for elections
                 setElections((prevElections) =>
                     prevElections.map((election) =>
@@ -353,24 +353,33 @@ const PastElection = () => {
                             : election
                     )
                 );
-            
+
                 // Fetch contract address AFTER updating the state
                 await fetchContractAddress(electionId);
-                const nameOfElection = elections.filter((election) =>{
-                    if(electionId === election._id)
+                const nameOfElection = elections.filter((election) => {
+                    if (electionId === election._id)
                         return election.name
                 });
-                const electionWillEnd = elections.filter((election) =>{
-                    if(electionId === election._id)
+                const electionWillEnd = elections.filter((election) => {
+                    if (electionId === election._id)
                         return election.endDate
                 });
+                const startMessage = `
+                Dear User,
+
+                Voting for the election "${nameOfElection}" has officially started! 🎉
+                Please cast your vote now and have your voice heard. The election will end at ${electionWillEnd}, so make sure to submit your vote before then!
+
+                If you have any questions or need assistance, feel free to reach out.
+
+                Best regards,
+                The VoteEase Team`
                 await axios.post("http://localhost:5000/api/elections/notify-voters", {
-                    subject: "Election Started",
-                    message: `Voting for the election ${nameOfElection} has officially started. Please cast your vote now.
-                    Election will end at ${electionWillEnd}`,
+                    subject: `Election ${nameOfElection} Started`,
+                    message: `${startMessage}`,
                 });
             }
-            
+
             else {
                 console.error("Failed to start the election.");
             }
@@ -379,26 +388,26 @@ const PastElection = () => {
         }
     };
 
-   const handleEndElection = async (electionId) => {
+    const handleEndElection = async (electionId) => {
         try {
             try {
                 await axios.get(`http://localhost:5000/api/elections/${electionId}/check-started`);
-              } catch (error) {
+            } catch (error) {
                 if (error.response && error.response.status === 400) {
-                  alert("Election has not started yet!");
-                  return;
+                    alert("Election has not started yet!");
+                    return;
                 } else {
-                  console.error("Error checking if election started:", error.message);
-                  return;
+                    console.error("Error checking if election started:", error.message);
+                    return;
                 }
-              }
+            }
             const { endDate } = (await axios.get(`http://localhost:5000/api/elections/${electionId}/get-end-date`)).data;
             const endDateObj = new Date(endDate);
             const now = new Date();
-            
+
             if (now < endDateObj) {
-              alert(`Too early to end! Election ends at: ${endDateObj.toLocaleString()}`);
-              return;
+                alert(`Too early to end! Election ends at: ${endDateObj.toLocaleString()}`);
+                return;
             }
 
 
@@ -407,43 +416,43 @@ const PastElection = () => {
                 console.error("Ethereum provider not found. Please install MetaMask.");
                 return;
             }
-    
+
             await window.ethereum.request({ method: 'eth_requestAccounts' });
-    
+
             // Initialize provider & signer
             const provider = new ethers.providers.Web3Provider(window.ethereum);
             const signer = provider.getSigner();
-    
+
             // Ensure contract address is fetched
-           
-                
-                const fetchedAddress = await fetchContractAddress(electionId);
-                
-                 if (!fetchedAddress) {
-                        console.error("Failed to fetch contract address.");
-                        return;
-                  } 
-    
-                 console.log(`Fetched address:${fetchedAddress}`);
-                 setContractAddress(fetchedAddress)
-                 console.log(`Contract address:${contractAddress}`);
-            
-    
+
+
+            const fetchedAddress = await fetchContractAddress(electionId);
+
+            if (!fetchedAddress) {
+                console.error("Failed to fetch contract address.");
+                return;
+            }
+
+            console.log(`Fetched address:${fetchedAddress}`);
+            setContractAddress(fetchedAddress)
+            console.log(`Contract address:${contractAddress}`);
+
+
             // Ensure contract address and ABI are defined
             if (!fetchedAddress) {
                 console.error("Smart contract configuration is missing.");
                 return;
             }
-    
+
             // Initialize contract with signer
             const votingContract = new ethers.Contract(fetchedAddress, VotingContractABI.abi, signer);
-    
+
             // ✅ Step 2.1: Ensure only the admin can end the election
             let adminAddress, userAddress;
             try {
                 adminAddress = await votingContract.admin();
                 userAddress = await signer.getAddress();
-    
+
                 if (userAddress.toLowerCase() !== adminAddress.toLowerCase()) {
                     console.error("Only the admin can end the election.");
                     return; // Stop execution if not admin
@@ -452,7 +461,7 @@ const PastElection = () => {
                 console.error("Failed to verify admin:", error);
                 return;
             }
-    
+
             // Step 3: End Voting on the Blockchain
             try {
                 const tx = await votingContract.endVoting();
@@ -462,24 +471,24 @@ const PastElection = () => {
                 console.error("Failed to end voting on the blockchain:", error);
                 return;
             }
-    
+
             // Step 4: Fetch the Winner from the Smart Contract
             var winnerNames;
             try {
                 winnerNames = await votingContract.getWinners();
-                  
+
                 if (!winnerNames || winnerNames.length === 0) {
-                console.warn("No winner(s) found on the blockchain.Proceeding to put null");
-                
+                    console.warn("No winner(s) found on the blockchain.Proceeding to put null");
+
                 }
                 setTheWinners(winnerNames);
                 console.log("Winner fetched from blockchain:", winnerNames);
-                
-            }catch (error) {
+
+            } catch (error) {
                 console.error("Error fetching winner from blockchain:", error);
                 return;
             }
-    
+
             // Step 5: Update the Election Document in MongoDB
             var updateResponse;
             try {
@@ -487,15 +496,15 @@ const PastElection = () => {
                     winner: winnerNames,
                     ongoing: false
                 });
-    
+
                 if (updateResponse.status === 200) {
                     console.log("Election updated with winner in the database.");
-    
+
                     // Step 6: Update Local State
                     setElections((prevElections) =>
                         prevElections.map((election) =>
                             election._id === electionId
-                                ? { ...election, end: true, winner:winnerNames, ongoing: false }
+                                ? { ...election, end: true, winner: winnerNames, ongoing: false }
                                 : election
                         )
                     );
@@ -505,32 +514,42 @@ const PastElection = () => {
             } catch (error) {
                 console.error("Error updating election in the database:", error.response ? error.response.data : error.message);
             }
-    
+
             // ✅ Step 7: End Election in the Backend (MongoDB)
             console.log("Election ID received:", electionId);
             if (!electionId) {
                 console.error("Election ID is undefined. Aborting function.");
                 return;
             }
-    
+
             const response = await axios.put(`http://localhost:5000/api/elections/${electionId}/end-election`, {
                 end: true  // Mark the election as ended in the database
             });
-    
+
             if (response.status !== 200) {
                 console.error("Failed to end the election in the database.");
                 return;
             }
-    
+
             console.log("Election ended successfully in the database.");
-            const nameOfElection = elections.filter((election) =>{
-                if(electionId === election._id)
+            const nameOfElection = elections.filter((election) => {
+                if (electionId === election._id)
                     return election.name
             });
+            const endMessage = `
+            Dear User,
+
+            We would like to inform you that voting for the election "${nameOfElection}" has officially concluded.
+            Thank you for your participation and your valuable contribution. Your voice truly matters in shaping the future, and we appreciate your engagement in this important process.
+
+            If you have any questions or need further information, feel free to reach out.
+
+            Warm regards,
+            VoteEase Team`
             await axios.post("http://localhost:5000/api/elections/notify-voters", {
-                subject: "Election Ended",
-                message: `Voting for the election ${nameOfElection} has ended. Thank you for participating.`,
-              });
+                subject: `Ended Election ${nameOfElection}`,
+                message: `${endMessage}`,
+            });
         } catch (error) {
             console.error("Error ending election:", error.response ? error.response.data : error.message);
         }
@@ -569,9 +588,9 @@ const PastElection = () => {
                             </td>
 
                             <td>
-                                <button 
+                                <button
                                     className={`action-button start-button`}
-                                    onClick={() => handleStartElection(election._id)} 
+                                    onClick={() => handleStartElection(election._id)}
                                     disabled={election.start}
                                 >
                                     {election.start ? "Started" : "Start"}
@@ -579,9 +598,9 @@ const PastElection = () => {
                             </td>
 
                             <td>
-                                <button 
+                                <button
                                     className={`action-button end-button`}
-                                    onClick={() => handleEndElection(election._id)} 
+                                    onClick={() => handleEndElection(election._id)}
                                     disabled={election.end}
                                 >
                                     {election.end ? "Ended" : "End"}
@@ -596,8 +615,8 @@ const PastElection = () => {
 
                             <td className="winner-cell">
                                 {election.winner ? (
-                                    Array.isArray(election.winner) ? 
-                                        election.winner.join(", ") : 
+                                    Array.isArray(election.winner) ?
+                                        election.winner.join(", ") :
                                         election.winner
                                 ) : "TBD"}
                             </td>

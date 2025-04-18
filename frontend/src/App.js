@@ -155,14 +155,7 @@ const App = () => {
           }
         />
 
-        <Route
-    path="/create-election"
-    element={
-      <ProtectedRoute roles={["admin"]} redirectPath="/admin-login">
-        <CreateElection />
-      </ProtectedRoute>
-    }
-  />
+        
         <Route
     path="/past-election"
     element={

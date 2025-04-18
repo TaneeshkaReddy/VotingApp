@@ -68,7 +68,7 @@ const CandidateLogin = () => {
         localStorage.setItem("token", token);
         console.log("Token saved:", token);
         // Login successful
-        setMessage(loginResponse.data.message || "Successfully Login.");
+        setMessage(loginResponse.data.message || "Successfully Login took place.");
         navigate("/candidate-status"); // Navigate to login page after success
       } else {
         setMessage("Login failed. Please try again.");

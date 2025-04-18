@@ -14,8 +14,16 @@ exports.sendOTP = (email, otp) => {
   transporter.sendMail({
     from: "madhusudhan3701@gmail.com",
     to: email,
-    subject: "Your OTP Code",
-    text: `Your OTP code is: ${otp}`,
+    subject: "VoteEase- Your OTP Code",
+    text: `
+    Dear User,
+    
+    Your OTP code is: ${otp}
+
+    Please use this code to complete your authentication. The code will expire in 10 minutes for security reasons. If you did not request this code, please ignore this email.
+
+    Best regards,
+    The VoteEase Team`,
   }, (err, info) => {
     if (err) {
       console.error("Error sending email:", err);

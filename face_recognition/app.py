@@ -15,8 +15,11 @@ from flask_cors import CORS
 import cv2
 import numpy as np
 import mediapipe as mp
-import tempfile
 from io import BytesIO
+import logging
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+from flask import jsonify
 
 # Load environment variables
 load_dotenv()
@@ -58,6 +61,23 @@ def is_image_blurry(image_base64, threshold=100):
     except Exception as e:
         logger.error(f"Blurry check failed: {str(e)}")
         return True
+    
+def process_image(image_content, image_type):
+    """Helper function to process an image and detect faces"""
+    try:
+        img_pil = Image.open(BytesIO(image_content)).convert("RGB")
+        img_array = np.array(img_pil)
+        faces = DeepFace.extract_faces(
+            img_path=img_array,
+            detector_backend="retinaface",
+            enforce_detection=False,
+            align=True
+        )
+        return faces
+    except Exception as e:
+        logger.error(f"Failed to process {image_type} image: {str(e)}")
+        raise
+
 
 # Basic liveness check using facial landmarks
 def is_liveness_passed(image_base64):
@@ -200,14 +220,48 @@ def compare_faces():
                 })
 
         # Validation for face comparison
-        if not data or 'image1' not in data or 'image2' not in data:
+        if not data.get('detectOnly') and 'image' in data and 'prompt' in data:
+            try:
+                image_resized = resize_image_base64(data['image'])
+                if not is_liveness_passed(image_resized):
+                    return jsonify({
+                        "faceDetected": False,
+                        "message": "Liveness check failed. Please blink and turn your head.",
+                        "success": True
+                    })
+                DeepFace.analyze(img_path=image_resized, actions=['age'], enforce_detection=True)
+                return jsonify({
+                    "faceDetected": True,
+                    "message": "Face and liveness verified successfully.",
+                    "success": True
+                })
+            except Exception as e:
+                logger.warning(f"Face detection failed: {str(e)}")
+                return jsonify({
+                    "faceDetected": False,
+                    "message": "Error during face analysis. Please retake the image.",
+                    "success": True
+                })
+
+
+
+
+        # Validate input parameters
+        if not data or ('image1' not in data or 'image2' not in data):
             logger.error("Missing required parameters")
             return jsonify({
                 "error": "Both image1 (URL) and image2 (base64) are required",
                 "success": False
             }), 400
-        
-        # Step 1: Download image1 (Cloudinary URL)
+
+        # Step 1: Liveness Detection on image2 (captured image)
+        # if not is_liveness_passed(data['image2']):
+        #     return jsonify({
+        #         "error": "Liveness detection failed. Please blink or turn your head clearly.",
+        #         "success": False
+        #     }), 400
+
+        # Step 2: Download registered image from Cloudinary
         try:
             cloudinary_response = requests.get(data['image1'], timeout=10)
             cloudinary_response.raise_for_status()
@@ -219,19 +273,18 @@ def compare_faces():
                 "success": False
             }), 400
 
+        # Step 3: Process registered image
         try:
             img1_pil = Image.open(BytesIO(cloudinary_response.content)).convert("RGB")
             img1_array = np.array(img1_pil)
 
-            # Confirm face is present in the registered image
             img1_faces = DeepFace.extract_faces(img_path=img1_array, enforce_detection=False)
-            print(f"Detected faces in img1: {len(img1_faces)}")
             if len(img1_faces) == 0:
                 logger.error("No face found in registered image (img1)")
-            return jsonify({
-                "error": "No face detected in the registered image. Please re-register with a clearer face.",
-                "success": False
-            }), 400
+                return jsonify({
+                    "error": "No face detected in the registered image. Please re-register with a clearer face.",
+                    "success": False
+                }), 400
         except Exception as e:
             logger.error(f"Failed to process image1: {str(e)}")
             return jsonify({
@@ -240,12 +293,10 @@ def compare_faces():
                 "success": False
             }), 400
 
-
+        # Step 4: Process captured image (image2)
         start_time = time.time()
-
         image2_resized = resize_image_base64(data['image2'])
 
-        # Multiple face check
         faces = DeepFace.extract_faces(img_path=image2_resized, enforce_detection=False)
         if len(faces) == 0:
             return jsonify({
@@ -254,7 +305,7 @@ def compare_faces():
             }), 400
         elif len(faces) > 1:
             return jsonify({
-                "error": "Multiple faces detected in the image. Please capture a photo with only your face.",
+                "error": "Multiple faces detected. Please capture a photo with only your face.",
                 "success": False
             }), 400
 
@@ -264,6 +315,7 @@ def compare_faces():
                 "success": False
             }), 400
 
+        # Step 5: Face Verification
         try:
             result = DeepFace.verify(
                 img1_path=data['image1'],
@@ -288,7 +340,7 @@ def compare_faces():
             }), 500
 
         processing_time = time.time() - start_time
-        print(f"Face verification took {processing_time:.2f} seconds")
+        logger.info(f"Face verification took {processing_time:.2f} seconds")
 
         confidence = 1 - result['distance']
         verified = result.get("verified", False)

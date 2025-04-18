@@ -1,5 +1,6 @@
 const axios = require("axios");
 const User = require("../models/User");
+
 const cloudinary = require("cloudinary").v2;
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,

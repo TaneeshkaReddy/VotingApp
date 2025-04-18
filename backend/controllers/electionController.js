@@ -38,7 +38,8 @@ exports.createElection = async (req, res) => {
       endDate: new Date(endDate),
       candidates,          // Store the array of candidates
       start: false,        // Set default start status
-      end: false           // Set default end status
+      end: false,
+      notification:req.body.notification           // Set default end status
     });
 
     // Save the election to the database
@@ -305,44 +306,7 @@ exports.getOngoingElection = async (req, res) => {
     }
 };
 
-// exports.electionWinner = async (req, res) => {
-//   const { id } = req.params;
-//   let { winner, ongoing } = req.body;
 
-//   try {
-//       // Check for empty or missing winner
-//       if (!winner || (Array.isArray(winner) && winner.length === 0)) {
-//           winner = ["no votes for any candidate"];
-//       } else if (!Array.isArray(winner)) {
-//           winner = [winner]; // Ensure it's always an array
-//       }
-
-//       const updatedElection = await Election.findByIdAndUpdate(
-//           id,
-//           { winner, ongoing },
-//           { new: true, runValidators: true }
-//       );
-
-//       if (!updatedElection) {
-//           return res.status(404).json({ message: "Election not found." });
-//       }
-
-//       res.status(200).json({
-//           success: true,
-//           message: "Election updated successfully.",
-//           election: updatedElection
-//       });
-//   } catch (error) {
-//       res.status(500).json({
-//           success: false,
-//           message: "Error updating election.",
-//           error: error.message
-//       });
-//   }
-// };
-
-
-//get contract address by id
 
 exports.getContractAddress=async (req, res) => {
   try {
@@ -421,5 +385,16 @@ exports.checkStarted = async (req, res) => {
   } catch (error) {
     console.error("Error checking start status:", error);
     res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+exports.getNotifications = async (req, res) => {
+  try {
+    const notifications = await Election.find({}, 'notification') // Only fetch the notification and date fields
+      .sort({ startDate: -1 })  // Sort by date in descending order
+      .exec(); // Get notifications sorted by date (latest first)
+    res.json(notifications);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching notifications", error });
   }
 };

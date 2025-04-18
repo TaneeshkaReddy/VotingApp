@@ -129,7 +129,7 @@ const UserRegister = () => {
   
       const data = response.data;
       if (data.exists) {
-        setMessage("🚫 This face already exists in the system.");
+        setMessage(" This face already exists in the system.");
         console.log("This face already exists in the system.");
         return false;
       }
@@ -140,7 +140,7 @@ const UserRegister = () => {
       return true;
     } catch (error) {
       console.error("Face check error:", error);
-      setMessage("❌ Error while verifying face uniqueness.");
+      setMessage(" Error while verifying face uniqueness.");
       return false;
     }
   }
@@ -248,7 +248,7 @@ const UserRegister = () => {
         setMessage(registerResponse.data.message || "🎉 Registered successfully!");
         navigate("/user-login");
       } else {
-        setMessage("❌ Registration failed. Please try again.");
+        setMessage(" Registration failed. Please try again.");
       }
     } catch (error) {
       setMessage(error.response?.data?.message || "Error during registration.");
@@ -312,7 +312,7 @@ const UserRegister = () => {
         </form>
       )}
 
-      {message && <p style={{ color: message.includes("❌") ? "red" : "green" }}>{message}</p>}
+      {message && <p>{message}</p>}
     </div>
   );
 };

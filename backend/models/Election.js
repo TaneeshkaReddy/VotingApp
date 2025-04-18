@@ -41,6 +41,7 @@ const electionSchema = new mongoose.Schema({
     type: String,
     default: null, // Contract address will be set after deployment
   },
+  notification: String,  
 });
 
 // Create the Election model

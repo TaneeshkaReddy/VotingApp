@@ -74,7 +74,7 @@ function Approved() {
         localStorage.setItem("userEmail", userEmail);
         navigate("/voting");
       } else {
-        setMessage("You have not been approved yet.");
+        setMessage("You have not been approved yet. Generally, you will be approved at least 6 hours before the start of the election. If you are not approved by then, please contact the admin");
       }
     } catch (error) {
       console.error("Error checking approval status:", error);
