@@ -69,89 +69,32 @@
 }
 
 .home-button.results {
-  background-color: #fd7e14;
+  background-color: #db731b;
 }
 
 .home-button.results:hover {
   background-color: #e66a00;
 }
 
+.button-icon {
+  font-size: 1.4rem;
+}
+
 @media (max-width: 768px) {
   .home-title {
     font-size: 2rem;
   }
-  
+
   .home-buttons {
     flex-direction: column;
     gap: 1rem;
   }
-  
+
   .home-button {
     width: 100%;
   }
+
+  .button-icon {
+    font-size: 1.2rem;
+  }
 }
-
-/*
-.google-translate-container {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 1000;
-}
-
-.goog-te-combo {
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid #ced4da;
-  background-color: white;
-  color: #495057;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.goog-te-combo:hover {
-  border-color: #6f42c1;
-  box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.1);
-}
-
-.goog-te-combo:focus {
-  outline: none;
-  border-color: #6f42c1;
-  box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.25);
-}
-
-.goog-logo-link {
-  display: none !important;
-}
-
-.goog-te-gadget {
-  color: transparent !important;
-}
-
-.goog-te-menu-value span {
-  color: #495057 !important;
-}
-
-.goog-te-menu2 {
-  max-height: 300px;
-  overflow-y: auto;
-  border-radius: 6px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-  border: none !important;
-}
-
-.goog-te-menu2-item div, 
-.goog-te-menu2-item:link div {
-  padding: 8px 12px !important;
-  color: #495057 !important;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-}
-
-.goog-te-menu2-item:hover div {
-  background-color: #f8f9fa !important;
-  color: #2c3e50 !important;
-} */
-
-

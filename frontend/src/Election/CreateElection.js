@@ -11,7 +11,7 @@ const CreateElection = () => {
     endDate: "",
     candidates: "",
     ongoing: "",
-    notification:"",
+    notification: "",
   });
   const navigate = useNavigate();
   // const {addNotification} = useContext(NotificationContext);
@@ -23,14 +23,29 @@ const CreateElection = () => {
         ...prevState,
         [name]: value,
       };
-  
+
       // Dynamically generate the notification based on the updated data
-      updatedData.notification = `Election "${updatedData.name}" scheduled from ${updatedData.startDate} to ${updatedData.endDate}`;
-  
+      updatedData.notification =
+        `📅 Election "${updatedData.name}" has been scheduled!
+         🗓️ Voting Period: ${new Date(updatedData.startDate).toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })} to ${new Date(updatedData.endDate).toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZoneName: 'short'
+        })} `;
+
       return updatedData;
     });
   };
-  
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();

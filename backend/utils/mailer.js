@@ -12,18 +12,18 @@ const transporter = nodemailer.createTransport({
 
 exports.sendOTP = (email, otp) => {
   transporter.sendMail({
-    from: "madhusudhan3701@gmail.com",
+    from: process.env.EMAIL,
     to: email,
     subject: "VoteEase- Your OTP Code",
     text: `
-    Dear User,
+Dear User,
     
-    Your OTP code is: ${otp}
+Your OTP code is: ${otp}
 
-    Please use this code to complete your authentication. The code will expire in 10 minutes for security reasons. If you did not request this code, please ignore this email.
+Please use this code to complete your authentication. The code will expire in 10 minutes for security reasons. If you did not request this code, please ignore this email.
 
-    Best regards,
-    The VoteEase Team`,
+Best regards,
+The VoteEase Team`,
   }, (err, info) => {
     if (err) {
       console.error("Error sending email:", err);

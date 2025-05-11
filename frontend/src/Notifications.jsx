@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import './Notifications.css'
 
 const Notifications = () => {
-  // const {notifications} = useContext(NotificationContext);
-  const [notifications,setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   async function getNotifications() {
     try {
       const response = await axios.get("http://localhost:5000/api/elections/notifications");
@@ -15,7 +15,9 @@ const Notifications = () => {
     }
   }
   const allNotifications = notifications.map((n) =>
-    <li key={n._id}>{n.notification}</li>
+    <li key={n._id} className="preserve-line">
+      {n.notification}
+    </li>
   )
 
   useEffect(() => {
@@ -27,7 +29,7 @@ const Notifications = () => {
       <h4>Notifications</h4>
       <div>
         <ul>
-        {allNotifications.length > 0 ? allNotifications : <li>No notifications available</li>}
+          {allNotifications.length > 0 ? allNotifications : <li>No notifications available</li>}
         </ul>
       </div>
     </div>

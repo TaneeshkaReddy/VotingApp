@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import "./Results.css";
 
 const Results = () => {
   const [elections, setElections] = useState([]);
@@ -9,6 +10,21 @@ const Results = () => {
         const response = await fetch("http://localhost:5000/api/elections/electionlist"); // Adjust API endpoint
         const data = await response.json();
         setElections(data);
+
+        // Fireworks animation
+        // Inside your fetchElections success block:
+        setTimeout(() => {
+          import("canvas-confetti").then((confetti) => {
+            confetti.default({
+              particleCount: 100,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ["#6f42c1", "#28a745", "#ffcc00"],
+            });
+          });
+        }, 500);
+
+
       } catch (error) {
         console.error("Error fetching elections:", error);
       }
@@ -18,9 +34,9 @@ const Results = () => {
   }, []);
 
   return (
-    <div>
-      <h1>Election Results</h1>
-      <table border="1">
+    <div className="results-container" style={{ position: "relative" }}>
+      <h1 className="results-title">🎉 Election Results 🎉</h1>
+      <table className="results-table">
         <thead>
           <tr>
             <th>Election Name</th>
@@ -32,8 +48,20 @@ const Results = () => {
           {elections.map((election) => (
             <tr key={election._id}>
               <td>{election.name}</td>
-              <td>{election.candidates.join(", ")}</td>
-              <td>{election.winner || "Not Announced"}</td>
+              <td>
+                <ul className="candidates-list">
+                  {election.candidates.map((candidate, idx) => (
+                    <li key={idx}>{candidate}</li>
+                  ))}
+                </ul>
+              </td>
+              <td>
+                {election.winner ? (
+                  <span className="winner-highlight">{election.winner}</span>
+                ) : (
+                  <span className="no-winner">Not Announced</span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

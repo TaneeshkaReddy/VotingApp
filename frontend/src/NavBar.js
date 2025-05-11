@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import './navbar.css';
-import { useNavigate } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { useNavigate,Link} from 'react-router-dom';
 import appLogo from'./assests/app-logo.jpg';
 
 const Navbar = () => {
@@ -12,7 +11,7 @@ const Navbar = () => {
                 {
                     pageLanguage: "en",
                     includedLanguages: "en,hi,ta,te,ml,bn,gu,mr,pa,kn,ur,fr,es,de,zh-CN,ja,ko,ru,it,tr,ar",
-                    layout: window.google.translate.TranslateElement.InlineLayout.HORIZONTAL
+                    layout: window.google.translate.TranslateElement.InlineLayout.HORIZONTAL,
                 },
                 "google_translate_element"
             );
@@ -71,25 +70,30 @@ const Navbar = () => {
         navigate("/");
     }
 
-        return (
-            <nav className="navbar">
-                <div className="nav-content">
-                    <img src={appLogo} alt = "VoteEase" width={60}></img>
-                    <Link to="/notifications">Notifications</Link>
-                    <div className="translate-container">
-                        <div id="google_translate_element"></div>
-                    </div>
-                    <div className='logout-button'>
-
-                        {token && (
-                            <button onClick={handleLogout} >
-                                Logout
-                            </button>
-                        )}
-                    </div>
-                </div>
-            </nav>
-        );
+    return (
+        <nav className="navbar">
+          <div className="nav-left">
+            <img src={appLogo} alt="VoteEase" className="nav-logo" />
+            <div className="nav-links">
+              <Link to="/">Home</Link>
+              <Link to="/about">About Us</Link>
+              <Link to="/contact">Contact Us</Link>
+              <Link to="/notifications">Notifications</Link>
+              <Link to="/faq">FAQ</Link>
+            </div>
+          </div>
+          <div className="nav-right">
+            <div className="translate-container">
+              <div id="google_translate_element"></div>
+            </div>
+            {token && (
+              <button className="logout-button" onClick={handleLogout}>
+                Logout
+              </button>
+            )}
+          </div>
+        </nav>
+      );
     };
 
     export default Navbar;

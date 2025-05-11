@@ -3,17 +3,19 @@
   margin: 2rem auto;
   padding: 2rem;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f8f9fa;
+  /* background-color: #f8f9fa; */
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  position: relative;
 }
 
 .results-title {
   color: #2c3e50;
   text-align: center;
   margin-bottom: 2rem;
-  font-size: 1.8rem;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: 700;
+  animation: pop 1s ease-out;
 }
 
 .results-table {
@@ -42,9 +44,14 @@
   background-color: #f1f3f5;
 }
 
-.winner-cell {
-  font-weight: 600;
+.winner-highlight {
+  font-weight: bold;
   color: #28a745;
+  background: linear-gradient(to right, #c6f6d5, #f0fff4);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  animation: bounce 1s infinite alternate;
+  box-shadow: 0 0 15px rgba(40, 167, 69, 0.5);
 }
 
 .no-winner {
@@ -62,12 +69,57 @@
   padding: 0.3rem 0;
 }
 
+/* Winner bounce effect */
+@keyframes bounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+/* Title pop effect */
+@keyframes pop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Firework burst */
+@keyframes fireworks {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.firework {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, #ffcc00, #ff0066);
+  border-radius: 50%;
+  animation: fireworks 1s ease-out forwards;
+  pointer-events: none;
+  z-index: 9999;
+}
+
 @media (max-width: 768px) {
   .results-container {
     padding: 1rem;
     overflow-x: auto;
   }
-  
+
   .results-table {
     display: block;
     overflow-x: auto;

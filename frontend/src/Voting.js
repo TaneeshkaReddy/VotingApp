@@ -319,58 +319,85 @@ function Voting() {
 
 
     return (
-        <div style={{ padding: "20px" }}>
-            <h1><center>Vote For Your Candidate</center></h1>
+        <div className="voting-container">
+            <h1 className="voting-title">Vote For Your Candidate</h1>
 
-            <form onSubmit={handleVote}>
-
-
+            <form className="voting-form" onSubmit={handleVote}>
                 <h2>Select a Candidate:</h2>
-                {candidates.length > 0 ? (
-                    candidates.map((candidate, index) => (
-                        <label key={index} style={{ display: "block", margin: "10px 0" }}>
-                            <input
-                                type="radio"
-                                name="candidate"
-                                value={index}
-                                onChange={() => setSelectedCandidate(index)}
-                            />
-                            {candidate.name}
-                        </label>
-                    ))
-                ) : (
-                    <p>Loading candidates...</p>
-                )}
 
+                <div className="candidates-list">
+                    {candidates.length > 0 ? (
+                        candidates.map((candidate, index) => (
+                            <label key={index} className="candidate-option">
+                                <input
+                                    type="radio"
+                                    name="candidate"
+                                    value={index}
+                                    onChange={() => setSelectedCandidate(index)}
+                                />
+                                {candidate.name}
+                            </label>
+                        ))
+                    ) : (
+                        <p>Loading candidates...</p>
+                    )}
+                </div>
 
-                <select value={selectedWebcam} onChange={(e) => setSelectedWebcam(e.target.value)}>
-                    {webcams.map((webcam) => (
-                        <option key={webcam.deviceId} value={webcam.deviceId}>
-                            {webcam.label || `Camera ${webcam.deviceId}`}
-                        </option>
-                    ))}
-                </select>
+                <div className="webcam-section">
+                    <select
+                        className="webcam-select"
+                        value={selectedWebcam}
+                        onChange={(e) => setSelectedWebcam(e.target.value)}
+                    >
+                        {webcams.map((webcam) => (
+                            <option key={webcam.deviceId} value={webcam.deviceId}>
+                                {webcam.label || `Camera ${webcam.deviceId}`}
+                            </option>
+                        ))}
+                    </select>
 
-                <button type="button" onClick={startWebcam}>Start Webcam</button>
-                <video ref={videoRef} autoPlay width="320" height="240"></video>
-                <canvas ref={canvasRef} width="320" height="240" style={{ display: "none" }}></canvas>
+                    <button type="button" className="webcam-button" onClick={startWebcam}>
+                        Start Webcam
+                    </button>
 
-                <button type="button" onClick={prepareForLivenessCheck}>Capture Image</button>
-                {capturedImage && <img src={capturedImage} alt="Captured" width="320" height="240" />}
+                    <div className="video-container">
+                        <video ref={videoRef} autoPlay width="320" height="240" />
+                    </div>
 
-                <button
-                    type="submit"
-                    style={{ marginTop: "20px", padding: "10px 20px" }}
-                >
+                    <canvas
+                        ref={canvasRef}
+                        width="320"
+                        height="240"
+                        style={{ display: "none" }}
+                    ></canvas>
+
+                    <button
+                        type="button"
+                        className="webcam-button verify-button"
+                        onClick={prepareForLivenessCheck}
+                    >
+                        Capture Image
+                    </button>
+
+                    {capturedImage && (
+                        <img
+                            src={capturedImage}
+                            alt="Captured"
+                            className="captured-image"
+                        />
+                    )}
+                </div>
+
+                <button type="submit" className="vote-button">
                     VOTE
                 </button>
             </form>
-            <p>{message}</p>
 
-            <hr />
+            {message && <p className="message">{message}</p>}
 
-
+            <hr className="divider" />
         </div>
+
     );
 }
 

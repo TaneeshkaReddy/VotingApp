@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import "./UserRegister.css";
 
 const UserRegister = () => {
   const [form, setForm] = useState({ name: "", walletAddress: "", email: "" });
@@ -15,7 +16,7 @@ const UserRegister = () => {
   const [capturedImage, setCapturedImage] = useState(null);
   const [livenessPrompt, setLivenessPrompt] = useState("");
   const [loading, setLoading] = useState(false);
-  const [faceEmbedding,setFaceEmbedding] = useState(0);
+  const [faceEmbedding, setFaceEmbedding] = useState(0);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const navigate = useNavigate();
@@ -65,10 +66,10 @@ const UserRegister = () => {
       });
   
       const data = response.data;
-      console.log("Liveness API response:", data); // Debug the response
+      // console.log("Liveness API response:", data); // Debug the response
   
       if (data.faceDetected && data.success) {
-        console.log("yes both are true")
+        // console.log("yes both are true")
         setMessage("✅ Liveness confirmed. You may now proceed.");
         // await validateFacePresence(promptUsed);
       } else {
@@ -106,7 +107,7 @@ const UserRegister = () => {
         prompt: promptUsed,
       });
       const data = response.data;
-      console.log("Face detection response:", data); // Debug the response
+      // console.log("Face detection response:", data); // Debug the response
   
       if (!data.faceDetected) {
         setMessage(data.message || "No clear face detected in the image. Please retake.");
@@ -130,12 +131,12 @@ const UserRegister = () => {
       const data = response.data;
       if (data.exists) {
         setMessage(" This face already exists in the system.");
-        console.log("This face already exists in the system.");
+        // console.log("This face already exists in the system.");
         return false;
       }
   
       setMessage(data.message || "✅ Face is unique. Proceeding...");
-      console.log("face is unique");
+      // console.log("face is unique");
       setFaceEmbedding(data.embedding);
       return true;
     } catch (error) {
@@ -240,7 +241,7 @@ const UserRegister = () => {
         email: form.email,
         walletAddress: form.walletAddress,
         faceImage: capturedImage,
-        faceEmbedding:faceEmbedding,
+        faceEmbedding: faceEmbedding,
       };
 
       const registerResponse = await axios.post("http://localhost:5000/api/auth/user-register", payload);
@@ -256,63 +257,80 @@ const UserRegister = () => {
   };
 
   return (
-    <div>
-      <h2>User Registration</h2>
-      {!otpFieldVisible ? (
-        <form onSubmit={handleGenerateOtp}>
-          <label>
-            Name:
-            <input name="name" value={form.name} onChange={handleChange} required />
-          </label>
-          <label>
-            Wallet Address:
-            <input name="walletAddress" value={form.walletAddress} onChange={handleChange} required />
-          </label>
-          <label>
-            Email:
-            <input name="email" type="email" value={form.email} onChange={handleChange} required />
-          </label>
-          {errors.email && <div style={{ color: "red" }}>{errors.email}</div>}
+    <div className="user-register-wrapper">
+      <div className="user-register-container">
+        <h2 className="user-register-title">User Registration</h2>
 
-          <label>
-            Select Camera:
-            <select value={selectedWebcam} onChange={(e) => setSelectedWebcam(e.target.value)} required>
-              <option value="">Select a Camera</option>
-              {webcams.map((webcam) => (
-                <option key={webcam.deviceId} value={webcam.deviceId}>
-                  {webcam.label || `Camera ${webcam.deviceId}`}
-                </option>
-              ))}
-            </select>
-          </label>
+        {!otpFieldVisible ? (
+          <form className="user-register-form" onSubmit={handleGenerateOtp}>
+            <div className="form-group">
+              <label>Name:</label>
+              <input name="name" value={form.name} onChange={handleChange} required />
+            </div>
 
-          <button type="button" onClick={startWebcam}>Start Webcam</button>
-          <video ref={videoRef} autoPlay width="320" height="240" style={{ marginTop: "10px" }} />
-          <canvas ref={canvasRef} width="320" height="240" style={{ display: "none" }}></canvas>
+            <div className="form-group">
+              <label>Wallet Address:</label>
+              <input name="walletAddress" value={form.walletAddress} onChange={handleChange} required />
+            </div>
 
-          <button type="button" onClick={prepareForLivenessCheck}>Capture with Liveness Check</button>
+            <div className="form-group">
+              <label>Email:</label>
+              <input name="email" type="email" value={form.email} onChange={handleChange} required />
+              {errors.email && <div className="message error">{errors.email}</div>}
+            </div>
 
-          {capturedImage ? (
-            <img src={capturedImage} alt="Captured" width="320" height="240" style={{ marginTop: "10px" }} />
-          ) : (
-            <p style={{ color: "red" }}>* Captured image is required</p>
-          )}
+            <div className="webcam-section">
+              <label>Select Camera:</label>
+              <select className="webcam-select" value={selectedWebcam} onChange={(e) => setSelectedWebcam(e.target.value)} required>
+                <option value="">Select a Camera</option>
+                {webcams.map((webcam) => (
+                  <option key={webcam.deviceId} value={webcam.deviceId}>
+                    {webcam.label || `Camera ${webcam.deviceId}`}
+                  </option>
+                ))}
+              </select>
 
-          <button type="submit" disabled={!capturedImage || loading}>
-            {loading ? "Processing..." : "Register"}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={handleVerifyOtp}>
-          <label>
-            Enter OTP:
-            <input name="otp" value={otp} onChange={handleOtpChange} required />
-          </label>
-          <button type="submit" disabled={loading}>{loading ? "Verifying..." : "Verify OTP"}</button>
-        </form>
-      )}
+              <button type="button" className="webcam-button" onClick={startWebcam}>Start Webcam</button>
 
-      {message && <p>{message}</p>}
+              <div className="video-container">
+                <video ref={videoRef} autoPlay width="320" height="240" />
+              </div>
+
+              <canvas ref={canvasRef} width="320" height="240" style={{ display: "none" }}></canvas>
+
+              <button type="button" className="webcam-button verify-button" onClick={prepareForLivenessCheck}>
+                Capture with Liveness Check
+              </button>
+
+              {capturedImage ? (
+                <img className="captured-image" src={capturedImage} alt="Captured" />
+              ) : (
+                <p className="message error">* Captured image is required</p>
+              )}
+            </div>
+
+            <button type="submit" className="register-button" disabled={!capturedImage || loading}>
+              {loading ? "Processing..." : "Register"}
+            </button>
+          </form>
+        ) : (
+          <form className="user-register-form" onSubmit={handleVerifyOtp}>
+            <div className="form-group">
+              <label>Enter OTP:</label>
+              <input name="otp" value={otp} onChange={handleOtpChange} required />
+            </div>
+            <button type="submit" className="register-button verify-button" disabled={loading}>
+              {loading ? "Verifying..." : "Verify OTP"}
+            </button>
+          </form>
+        )}
+
+        {message && (
+          <div className={`message ${message.startsWith("✅") ? "success" : message.startsWith("❌") ? "error" : ""}`}>
+            {message}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
