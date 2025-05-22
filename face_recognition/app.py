@@ -162,10 +162,6 @@ def check_face_duplicate():
         logger.error(f"Face duplication check failed: {str(e)}")
         return jsonify({"exists": False, "message": "Error during face verification"}), 500
 
-
-
-
-
 @app.route('/compare-faces', methods=['POST'])
 def compare_faces():
     try:

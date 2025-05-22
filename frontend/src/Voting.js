@@ -23,6 +23,7 @@ function Voting() {
     const videoRef = useRef(null);
     const canvasRef = useRef(null);
     const [faceImageURL, setfaceImageURL] = useState("");
+    const [candidateLogos, setCandidateLogos] = useState([]);
 
     const prompts = ["Please blink", "Turn your head slightly", "Smile gently"];
 
@@ -125,14 +126,27 @@ function Voting() {
         }
     };
 
+    // const fetchOngoingElectionId = async () => {
+    //     try {
+    //         const response = await axios.get("http://localhost:5000/api/elections/get-ongoing-election");
+    //         setElectionId(response.data._id);
+    //     } catch (error) {
+    //         console.error("Error fetching ongoing election ID:", error); // Updated error message
+    //     }
+    // };
     const fetchOngoingElectionId = async () => {
-        try {
-            const response = await axios.get("http://localhost:5000/api/elections/get-ongoing-election");
-            setElectionId(response.data._id);
-        } catch (error) {
-            console.error("Error fetching ongoing election ID:", error); // Updated error message
-        }
-    };
+    try {
+        const response = await axios.get("http://localhost:5000/api/elections/get-ongoing-election");
+        setElectionId(response.data._id);
+        
+        // Extract only logo URLs from candidates and set them
+        const logoUrls = response.data.candidates.map(candidate => candidate.logoUrl);
+        setCandidateLogos(logoUrls);
+        
+    } catch (error) {
+        console.error("Error fetching ongoing election:", error);
+    }
+};
 
     const checkElectionStatus = async () => {
         try {
@@ -325,7 +339,7 @@ function Voting() {
             <form className="voting-form" onSubmit={handleVote}>
                 <h2>Select a Candidate:</h2>
 
-                <div className="candidates-list">
+                {/* <div className="candidates-list">
                     {candidates.length > 0 ? (
                         candidates.map((candidate, index) => (
                             <label key={index} className="candidate-option">
@@ -341,7 +355,31 @@ function Voting() {
                     ) : (
                         <p>Loading candidates...</p>
                     )}
-                </div>
+                </div> */}
+                <div className="candidates-list">
+  {candidates.length > 0 ? (
+    candidates.map((candidate, index) => (
+      <label key={index} className="candidate-option">
+        <input
+          type="radio"
+          name="candidate"
+          value={index}
+          onChange={() => setSelectedCandidate(index)}
+        />
+        <img
+          src={candidateLogos[index]}
+          alt={`${candidate.name} logo`}
+          className="candidate-logo"
+        />
+        {candidate.name}
+      </label>
+    ))
+  ) : (
+    <p>Loading candidates...</p>
+  )}
+</div>
+
+
 
                 <div className="webcam-section">
                     <select

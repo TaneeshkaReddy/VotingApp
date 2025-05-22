@@ -39,7 +39,7 @@ router.get("/:id/get-end-date", getEndDate);
 router.get("/:id/check-started", checkStarted);
 
 
-router.post("/", authenticate, authorizeAdmin, createElection);
+router.post("/create-election", authenticate, authorizeAdmin, createElection);
 router.put("/voters/:id/approve", authenticate, authorizeAdmin, approveVoter);
 router.delete("/voters/:id/reject", authenticate, authorizeAdmin, rejectVoter);
 

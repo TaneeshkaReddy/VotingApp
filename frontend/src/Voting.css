@@ -48,6 +48,15 @@
   accent-color: #4a6bdf;
 }
 
+.candidate-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-right: 0.75rem;
+}
+
+
 .webcam-section {
   display: flex;
   flex-direction: column;
@@ -161,3 +170,4 @@
     height: auto;
   }
 }
+

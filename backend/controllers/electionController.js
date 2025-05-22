@@ -2,54 +2,133 @@ const Election = require("../models/Election");
 const User = require("../models/User");
 const Candidate = require("../models/Candidate");
 const { exec } = require("child_process");
+const cloudinary = require("cloudinary").v2;
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true
+});
 
 
 // Create a new election
+// exports.createElection = async (req, res) => {
+//   const { name, startDate, endDate, candidates } = req.body;  // Include 'ongoing' in the destructuring
+//   console.log("Received data:", req.body);  // Debugging line
+
+//   // Validate input
+//   if (!name || !startDate || !endDate || !candidates || !Array.isArray(candidates) || candidates.length === 0) {
+//     return res.status(400).json({ message: "All fields are required, and there must be at least one candidate." });
+//   }
+
+//   // Ensure election period is valid
+//   if (new Date(startDate) > new Date(endDate)) {
+//     return res.status(400).json({ message: "Start date must be before end date." });
+//   }
+
+//   try {
+
+//     const ongoingElection = await Election.findOne({ ongoing: true });
+//     if (ongoingElection) {
+//       return res.status(400).json({ message: "An election is already ongoing." });
+//     }
+//     // Check for duplicate election name
+//     const existingElection = await Election.findOne({ name });
+//     if (existingElection) {
+//       return res.status(400).json({ message: "An election with this name already exists." });
+//     }
+
+//     // Create a new election with candidates and ongoing status
+//     const newElection = new Election({
+//       name,
+//       startDate: new Date(startDate),
+//       endDate: new Date(endDate),
+//       candidates,          // Store the array of candidates
+//       start: false,        // Set default start status
+//       end: false,
+//       notification:req.body.notification           // Set default end status
+//     });
+
+//     // Save the election to the database
+//     await newElection.save();
+//     res.status(201).json({ message: "Election created successfully." });
+//   } catch (error) {
+//     console.error("Error creating election:", error);
+//     res.status(500).json({ message: "Error creating election." });
+//   }
+// };
+
+
 exports.createElection = async (req, res) => {
-  const { name, startDate, endDate, candidates } = req.body;  // Include 'ongoing' in the destructuring
-  console.log("Received data:", req.body);  // Debugging line
-
-  // Validate input
-  if (!name || !startDate || !endDate || !candidates || !Array.isArray(candidates) || candidates.length === 0) {
-    return res.status(400).json({ message: "All fields are required, and there must be at least one candidate." });
-  }
-
-  // Ensure election period is valid
-  if (new Date(startDate) > new Date(endDate)) {
-    return res.status(400).json({ message: "Start date must be before end date." });
-  }
-
   try {
+    const { name, startDate, endDate, candidates, notification } = req.body;
+
+    console.log("Received data:", req.body);
+
+    // Validate required fields
+    if (!name || !startDate || !endDate || !Array.isArray(candidates) || candidates.length === 0) {
+      return res.status(400).json({ message: "All fields are required, and there must be at least one candidate." });
+    }
+
+    if (new Date(startDate) > new Date(endDate)) {
+      return res.status(400).json({ message: "Start date must be before end date." });
+    }
 
     const ongoingElection = await Election.findOne({ ongoing: true });
     if (ongoingElection) {
       return res.status(400).json({ message: "An election is already ongoing." });
     }
-    // Check for duplicate election name
+
     const existingElection = await Election.findOne({ name });
     if (existingElection) {
       return res.status(400).json({ message: "An election with this name already exists." });
     }
 
-    // Create a new election with candidates and ongoing status
+    // Upload each candidate logo to Cloudinary
+    const updatedCandidates = [];
+
+for (const candidate of candidates) {
+  if (!candidate.logo || !candidate.logo.startsWith("data:image/")) {
+    return res.status(400).json({ message: `Invalid logo for candidate "${candidate.name}".` });
+  }
+
+  const uploadedLogo = await cloudinary.uploader.upload(candidate.logo, {
+    folder: "candidate_logos",
+  });
+
+  updatedCandidates.push({
+    name: candidate.name,
+    logoUrl: uploadedLogo.secure_url,
+  });
+}
+
+
+    // Create new Election document
     const newElection = new Election({
-      name,
-      startDate: new Date(startDate),
-      endDate: new Date(endDate),
-      candidates,          // Store the array of candidates
-      start: false,        // Set default start status
-      end: false,
-      notification:req.body.notification           // Set default end status
+  name,
+  startDate: new Date(startDate),
+  endDate: new Date(endDate),
+  start: false,
+  end: false,
+  notification,
+  candidates: updatedCandidates
+});
+
+
+    await newElection.save();
+
+    return res.status(201).json({
+      message: "Election created successfully.",
+      election: newElection,
     });
 
-    // Save the election to the database
-    await newElection.save();
-    res.status(201).json({ message: "Election created successfully." });
   } catch (error) {
     console.error("Error creating election:", error);
-    res.status(500).json({ message: "Error creating election." });
+    return res.status(500).json({ message: error.message || "Error creating election." });
   }
 };
+
+
 
 
 
@@ -263,18 +342,31 @@ exports.electionStatus = async (req, res) => {
 };
 
 //get ongoing election
+// exports.getOngoingElection = async (req, res) => {
+//   try {
+//     const currentElection = await Election.findOne({ ongoing: true }, "_id"); // Fetch only _id
+//     if (!currentElection) {
+//       return res.status(404).json({ message: "No active election found" });
+//     }
+//     res.status(200).json({ _id: currentElection._id }); // Return only _id
+//   } catch (error) {
+//     res.status(500).json({ message: "Error fetching current election", error });
+//   }
+// };
 exports.getOngoingElection = async (req, res) => {
   try {
-    const currentElection = await Election.findOne({ ongoing: true }, "_id"); // Fetch only _id
+    const currentElection = await Election.findOne({ ongoing: true }, "_id candidates"); // Fetch both _id and candidates
     if (!currentElection) {
       return res.status(404).json({ message: "No active election found" });
     }
-    res.status(200).json({ _id: currentElection._id }); // Return only _id
+    res.status(200).json({ 
+      _id: currentElection._id,
+      candidates: currentElection.candidates 
+    });
   } catch (error) {
     res.status(500).json({ message: "Error fetching current election", error });
   }
 };
-
 
 
   // In your backend route handler (Express.js)

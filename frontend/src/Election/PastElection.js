@@ -302,7 +302,7 @@ VoteEase Team`
                             <td>
                                 <ul className="candidate-list">
                                     {election.candidates.map((candidate, index) => (
-                                        <li key={index}>{candidate}</li>
+                                        <li key={index}>{candidate.name}</li>
                                     ))}
                                 </ul>
                             </td>
